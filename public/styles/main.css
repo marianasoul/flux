@@ -1,41 +1,75 @@
-/* ===== VARIÁVEIS CSS - PALETA NEUTRA ATUALIZADA ===== */
+/* ===== IMPORTAÇÃO DE FONTES ===== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+/* ===== SISTEMA DE DESIGN CLEAN & MINIMALISTA ===== */
 :root {
-  /* Cores principais - Paleta Neutra */
-  --background: #F9FAFB;           /* Fundo principal cinza muito claro */
-  --card-background: #FFFFFF;      /* Fundo de componentes branco puro */
-  --foreground: #1F2937;           /* Texto principal cinza escuro */
+  /* === FUNDOS PRINCIPAIS - BASE NEUTRA === */
+  --background: #FFFFFF; /* Branco puro */
+  --background-secondary: #F9F9F9; /* Cinza claro */
+  --background-tertiary: #F5F5F5; /* Cinza mais claro */
+  --foreground: #262626; /* Cinza escuro para melhor contraste */
+  --foreground-secondary: #737373; /* Cinza médio */
   
-  /* Cor única de contraste - Azul */
-  --primary-color: #2563EB;        /* Cor principal para ações */
-  --primary-hover: #1D4ED8;        /* Hover da cor principal */
-  --primary-light: #DBEAFE;        /* Versão clara da cor principal */
+  /* Cards e superfícies elevadas */
+  --card: #FFFFFF; /* Branco puro para cards */
+  --card-foreground: #262626;
+  --card-shadow: rgba(0, 0, 0, 0.08); /* Sombra suave mais visível */
+  --popover: #FFFFFF;
+  --popover-foreground: #262626;
   
-  /* Cores funcionais neutras */
-  --success-green: #10B981;        /* Sucesso/Conclusão */
-  --warning-orange: #F59E0B;       /* Avisos */
-  --danger-red: #EF4444;           /* Erros/Urgência */
-  --info-blue: #3B82F6;            /* Informações */
+  /* === CORES DE ACENTO FUNCIONAIS === */
   
-  /* Tons de cinza para texto */
-  --text-primary: #1F2937;         /* Texto principal */
-  --text-secondary: #6B7280;       /* Texto secundário */
-  --text-tertiary: #9CA3AF;        /* Texto terciário */
-  --text-muted: #D1D5DB;           /* Texto muito claro */
+  /* Azul #66B2FF - Para aulas e eventos acadêmicos */
+  --color-aulas: #66B2FF;
+  --color-aulas-light: #E6F3FF; /* Versão clara para fundos */
+  --color-aulas-dark: #0080FF; /* Versão escura para hover */
   
-  /* Bordas e divisores */
-  --border-color: #E5E7EB;         /* Bordas padrão */
-  --border-light: #F3F4F6;         /* Bordas claras */
+  /* Laranja #FFB74D - Para tarefas e prazos */
+  --color-tarefas: #FFB74D;
+  --color-tarefas-light: #FFF3E0; /* Versão clara para fundos */
+  --color-tarefas-dark: #FF9800; /* Versão escura para hover */
   
-  /* Sombras neutras */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  /* Verde #A5D6A7 - Para status de sucesso/concluído */
+  --color-sucesso: #A5D6A7;
+  --color-sucesso-light: #F1F8E9; /* Versão clara para fundos */
+  --color-sucesso-dark: #4CAF50; /* Versão escura para hover */
   
-  /* Bordas arredondadas */
-  --border-radius: 8px;
-  --border-radius-lg: 12px;
-  --border-radius-xl: 16px;
+  /* Vermelho #EF5350 - Para urgência e alta prioridade */
+  --color-urgencia: #EF5350;
+  --color-urgencia-light: #FFEBEE; /* Versão clara para fundos */
+  --color-urgencia-dark: #F44336; /* Versão escura para hover */
+  
+  /* Cores primárias do sistema */
+  --primary-color: #66B2FF; /* Azul principal */
+  --primary-hover: #0080FF;
+  --primary-light: #E6F3FF;
+  
+  /* Tons neutros para UI */
+  --muted: #F5F5F5;
+  --muted-foreground: #737373;
+  
+  /* Bordas e inputs */
+  --border-color: #E5E5E5; /* Bordas suaves */
+  --input: #F5F5F5;
+  
+  /* Sistema de espaçamento (múltiplos de 8px) */
+  --spacing-xs: 0.5rem; /* 8px */
+  --spacing-sm: 1rem; /* 16px */
+  --spacing-md: 1.5rem; /* 24px */
+  --spacing-lg: 2rem; /* 32px */
+  --spacing-xl: 2.5rem; /* 40px */
+  --spacing-2xl: 3rem; /* 48px */
+  
+  /* Raios de borda consistentes */
+  --radius-sm: 0.375rem; /* 6px */
+  --radius-md: 0.5rem; /* 8px */
+  --radius-lg: 0.75rem; /* 12px */
+  
+  /* Sombras modernas */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
 /* ===== RESET E BASE ATUALIZADO ===== */
@@ -43,26 +77,69 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; /* Melhor legibilidade */
 }
 
+/* ===== TIPOGRAFIA MODERNA ===== */
+
+/* Títulos principais - Para páginas e seções importantes */
+h1 {
+  font-size: 2.25rem; /* 36px */
+  font-weight: 700; /* Bold */
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-md);
+}
+
+/* Subtítulos - Para seções e cards principais */
+h2 {
+  font-size: 1.75rem; /* 28px */
+  font-weight: 600; /* Semi-Bold */
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Títulos de componentes */
+h3 {
+  font-size: 1.375rem; /* 22px */
+  font-weight: 600; /* Semi-Bold */
+  line-height: 1.3;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Subtítulos menores */
+h4 {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 500; /* Medium */
+  line-height: 1.4;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Texto do corpo */
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--background);
-  color: var(--text-primary);
-  line-height: 1.6;
-  font-size: 16px;
+  font-size: 1rem; /* 16px */
+  font-weight: 400; /* Regular */
+  line-height: 1.6; /* Melhor legibilidade */
+  color: var(--foreground);
+  background-color: var(--background-secondary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ===== SISTEMA DE CARDS NEUTRO ===== */
+/* ===== SISTEMA DE CARDS CLEAN ===== */
 .card {
-  background-color: var(--card-background);
-  border-radius: var(--border-radius-lg);
+  background-color: var(--card);
+  border-radius: var(--radius-lg); /* 12px - cantos arredondados */
   box-shadow: var(--shadow-md);
-  padding: 24px;
   border: 1px solid var(--border-color);
-  transition: all 0.2s ease;
+  transition: all 0.2s ease-in-out;
+  padding: var(--spacing-md);
 }
 
 .card:hover {
@@ -70,21 +147,26 @@ body {
   transform: translateY(-1px);
 }
 
-/* ===== BOTÕES COM COR ÚNICA ===== */
+/* ===== BOTÕES COM DESIGN CLEAN ===== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border-radius: var(--border-radius);
+  gap: 0.5rem;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s ease-in-out;
   min-width: 120px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-primary {
@@ -94,63 +176,47 @@ body {
 
 .btn-primary:hover {
   background-color: var(--primary-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
 }
 
 .btn-secondary {
-  background-color: var(--card-background);
-  color: var(--text-secondary);
+  background-color: var(--muted);
+  color: var(--foreground);
   border: 1px solid var(--border-color);
 }
 
 .btn-secondary:hover {
-  background-color: var(--border-light);
-  color: var(--text-primary);
+  background-color: var(--border-color);
 }
 
 .btn-success {
-  background-color: var(--success-green);
+  background-color: var(--color-sucesso);
   color: white;
 }
 
 .btn-success:hover {
-  background-color: #059669;
+  background-color: var(--color-sucesso-dark);
 }
 
-/* ===== NAVEGAÇÃO NEUTRA ===== */
-.navbar {
-  background-color: var(--card-background);
-  border-bottom: 1px solid var(--border-color);
-  padding: 12px 0;
-  box-shadow: var(--shadow-sm);
+.btn-danger {
+  background-color: var(--color-urgencia);
+  color: white;
 }
 
-.navbar a {
-  color: var(--text-secondary);
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: var(--border-radius);
-  transition: all 0.2s ease;
-  font-weight: 500;
+.btn-danger:hover {
+  background-color: var(--color-urgencia-dark);
 }
 
-.navbar a:hover,
-.navbar a.active {
-  background-color: var(--primary-light);
-  color: var(--primary-color);
-}
-
-/* ===== FORMULÁRIOS NEUTROS ===== */
+/* ===== FORMULÁRIOS MODERNOS ===== */
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: var(--spacing-sm);
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-xs);
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--foreground);
+  font-size: 0.875rem;
 }
 
 .form-group input,
@@ -159,11 +225,38 @@ body {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
-  background-color: var(--card-background);
-  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  color: var(--foreground);
   font-size: 14px;
   transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+/* Estilos específicos para select - melhor visibilidade */
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* Garantir que o texto selecionado seja visível */
+.form-group select option {
+  color: var(--foreground);
+  background-color: var(--card);
+}
+
+.form-group select option:checked {
+  background-color: var(--primary-light);
+  color: var(--foreground);
+}
+
+/* Placeholder styling para options vazias */
+.form-group select option[value=""] {
+  color: var(--foreground-secondary);
 }
 
 .form-group input:focus,
@@ -174,20 +267,73 @@ body {
   box-shadow: 0 0 0 3px var(--primary-light);
 }
 
+/* ===== CLASSES UTILITÁRIAS PARA CORES FUNCIONAIS ===== */
+
+/* Azul - Aulas e eventos acadêmicos */
+.text-aulas { color: var(--color-aulas); }
+.bg-aulas { background-color: var(--color-aulas); }
+.bg-aulas-light { background-color: var(--color-aulas-light); }
+.bg-aulas-dark { background-color: var(--color-aulas-dark); }
+.border-aulas { border-color: var(--color-aulas); }
+
+/* Laranja - Tarefas e prazos */
+.text-tarefas { color: var(--color-tarefas); }
+.bg-tarefas { background-color: var(--color-tarefas); }
+.bg-tarefas-light { background-color: var(--color-tarefas-light); }
+.bg-tarefas-dark { background-color: var(--color-tarefas-dark); }
+.border-tarefas { border-color: var(--color-tarefas); }
+
+/* Verde - Sucesso e concluído */
+.text-sucesso { color: var(--color-sucesso); }
+.bg-sucesso { background-color: var(--color-sucesso); }
+.bg-sucesso-light { background-color: var(--color-sucesso-light); }
+.bg-sucesso-dark { background-color: var(--color-sucesso-dark); }
+.border-sucesso { border-color: var(--color-sucesso); }
+
+/* Vermelho - Urgência e alta prioridade */
+.text-urgencia { color: var(--color-urgencia); }
+.bg-urgencia { background-color: var(--color-urgencia); }
+.bg-urgencia-light { background-color: var(--color-urgencia-light); }
+.bg-urgencia-dark { background-color: var(--color-urgencia-dark); }
+.border-urgencia { border-color: var(--color-urgencia); }
+
+/* ===== CLASSES UTILITÁRIAS PARA LAYOUT ===== */
+.text-secondary {
+  color: var(--foreground-secondary);
+}
+
+.bg-clean {
+  background-color: var(--background);
+}
+
+.bg-clean-secondary {
+  background-color: var(--background-secondary);
+}
+
+.bg-clean-tertiary {
+  background-color: var(--background-tertiary);
+}
+
+/* Espaçamento consistente (múltiplos de 8px) */
+.spacing-xs { padding: var(--spacing-xs); } /* 8px */
+.spacing-sm { padding: var(--spacing-sm); } /* 16px */
+.spacing-md { padding: var(--spacing-md); } /* 24px */
+.spacing-lg { padding: var(--spacing-lg); } /* 32px */
+
 /* ===== ESTADOS E FEEDBACK ===== */
 .empty-state {
   text-align: center;
-  padding: 48px 24px;
-  color: var(--text-secondary);
+  padding: var(--spacing-2xl) var(--spacing-md);
+  color: var(--foreground-secondary);
 }
 
 .empty-state h3 {
-  color: var(--text-primary);
-  margin-bottom: 8px;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-xs);
 }
 
 .empty-state p {
-  margin-bottom: 24px;
+  margin-bottom: var(--spacing-md);
 }
 
 /* ===== TOAST NOTIFICATIONS ===== */
@@ -195,21 +341,21 @@ body {
   position: fixed;
   top: 20px;
   right: 20px;
-  background-color: var(--card-background);
+  background-color: var(--card);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
-  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
   box-shadow: var(--shadow-lg);
   z-index: 1000;
   animation: slideIn 0.3s ease;
 }
 
 .toast.success {
-  border-left: 4px solid var(--success-green);
+  border-left: 4px solid var(--color-sucesso);
 }
 
 .toast.error {
-  border-left: 4px solid var(--danger-red);
+  border-left: 4px solid var(--color-urgencia);
 }
 
 .toast.info {
@@ -224,5 +370,77 @@ body {
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+/* ===== LAYOUT RESPONSIVO ===== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-sm);
+}
+
+.grid {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ===== SCROLLBAR CUSTOMIZADA ===== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(115, 115, 115, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(115, 115, 115, 0.5);
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 768px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  
+  h1 {
+    font-size: 1.875rem; /* 30px */
+  }
+  
+  h2 {
+    font-size: 1.5rem; /* 24px */
+  }
+  
+  .container {
+    padding: 0 var(--spacing-xs);
+  }
+}
+
+/* ===== ANIMAÇÕES SUAVES ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

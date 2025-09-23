@@ -1,5 +1,7 @@
 "use client"
 
+// Chart component library with TypeScript support
+
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 

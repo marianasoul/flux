@@ -2,8 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { addDays, format, startOfWeek, isSameDay, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronLeft, ChevronRight, Calendar, Clock, MapPin, CheckSquare, BookOpen, AlertTriangle } from "lucide-react";
 import type { ClassWithSubject, TaskWithSubject } from "@shared/schema";
 import { formatRelativeDate } from "@/lib/date-utils";
+import { apiRequest } from "@/lib/queryClient";
 
-const HOURS = Array.from({ length: 14 }, (_, i) => i + 7); // 7h às 20h
+// Horários otimizados - apenas horário comercial/acadêmico
+const HOURS = Array.from({ length: 10 }, (_, i) => i + 8); // 8h às 17h
 
 export default function Agenda() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -20,10 +20,12 @@ export default function Agenda() {
   
   const { data: classes } = useQuery<ClassWithSubject[]>({
     queryKey: ['/api/classes'],
+    queryFn: () => apiRequest("GET", "/api/classes"),
   });
 
   const { data: tasks } = useQuery<TaskWithSubject[]>({
     queryKey: ['/api/tasks'],
+    queryFn: () => apiRequest("GET", "/api/tasks"),
   });
 
   // Get start of current week (Monday)
@@ -31,7 +33,7 @@ export default function Agenda() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getDayName = (date: Date, index: number) => {
-    const dayNames = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+    const dayNames = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
     return dayNames[index];
   };
 
@@ -71,13 +73,13 @@ export default function Agenda() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Pendente':
-        return 'bg-warning/10 text-warning border-warning/20';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'Em Andamento':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'Concluído':
-        return 'bg-secondary/10 text-secondary border-secondary/20';
+        return 'bg-green-50 text-green-700 border-green-200';
       default:
-        return 'bg-accent/10 text-accent border-accent/20';
+        return 'bg-gray-50 text-gray-700 border-gray-200';
     }
   };
 
@@ -98,197 +100,175 @@ export default function Agenda() {
     const dayTasks = getTasksForDay(currentDate);
 
     return (
-      <div className="flex min-h-screen bg-background" data-testid="agenda-container">
-        <Sidebar />
-        
-        <div className="flex-1 ml-64">
-          <Header />
-          
-          <main className="p-6">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Agenda Diária</h1>
-                <p className="text-gray-600 mt-2">
-                  {format(currentDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button onClick={goToToday} variant="outline" size="sm">
-                  Hoje
-                </Button>
-                <div className="flex items-center">
-                  <Button onClick={() => navigateDay('prev')} variant="outline" size="sm">
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button onClick={() => navigateDay('next')} variant="outline" size="sm">
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
+      <div className="space-y-4" data-testid="agenda-container">
+        {/* Header Compacto */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-lg border">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Agenda Diária</h1>
+            <p className="text-gray-600 text-sm">
+              {format(currentDate, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button onClick={goToToday} variant="outline" size="sm">Hoje</Button>
+            <Button onClick={() => navigateDay('prev')} variant="outline" size="sm">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button onClick={() => navigateDay('next')} variant="outline" size="sm">
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Select value={viewMode} onValueChange={(value: "day" | "week") => setViewMode(value)}>
+              <SelectTrigger className="w-24">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="day">Dia</SelectItem>
+                <SelectItem value="week">Semana</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Classes Compactas */}
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Calendar className="h-4 w-4" />
+                Aulas do Dia
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {dayClasses.length === 0 ? (
+                <div className="text-center py-6">
+                  <Calendar className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                  <p className="text-gray-500 text-sm">Nenhuma aula para hoje</p>
                 </div>
-                <Select value={viewMode} onValueChange={(value: "day" | "week") => setViewMode(value)}>
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="day">Dia</SelectItem>
-                    <SelectItem value="week">Semana</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Classes */}
-              <Card className="lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5" />
-                    Aulas do Dia
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {dayClasses.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p className="text-gray-500">Nenhuma aula agendada para hoje</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {dayClasses.map(classItem => (
-                        <Card key={classItem.id} className="border border-gray-200">
-                          <CardContent className="p-4">
-                            <div className="flex items-start gap-3">
-                              <div 
-                                className="w-4 h-4 rounded-full mt-1"
-                                style={{ backgroundColor: classItem.subject.color }}
-                              />
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-gray-900 mb-1">
-                                  {classItem.subject.name}
-                                </h3>
-                                <div className="flex items-center gap-4 text-sm text-gray-600">
-                                  <div className="flex items-center gap-1">
-                                    <Clock className="h-4 w-4" />
-                                    <span>{classItem.startTime} - {classItem.endTime}</span>
-                                  </div>
-                                  <Badge variant="outline">{classItem.type}</Badge>
-                                  {classItem.location && (
-                                    <div className="flex items-center gap-1">
-                                      <MapPin className="h-4 w-4" />
-                                      <span>{classItem.location}</span>
-                                    </div>
-                                  )}
+              ) : (
+                <div className="space-y-2">
+                  {dayClasses.map(classItem => (
+                    <Card key={classItem.id} className="border-l-4 hover:shadow-sm transition-shadow" style={{ borderLeftColor: classItem.subject.color }}>
+                      <CardContent className="p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-base mb-1">{classItem.subject.name}</h4>
+                            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>{classItem.startTime} - {classItem.endTime}</span>
+                              </div>
+                              {classItem.location && (
+                                <div className="flex items-center gap-1">
+                                  <MapPin className="h-3 w-3" />
+                                  <span>{classItem.location}</span>
                                 </div>
-                              </div>
+                              )}
                             </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                          </div>
+                          <Badge variant="secondary" className="text-xs">{classItem.type}</Badge>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-              {/* Tasks */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckSquare className="h-5 w-5" />
-                    Tarefas do Dia
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {dayTasks.length === 0 ? (
-                    <div className="text-center py-8">
-                      <CheckSquare className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p className="text-gray-500">Nenhuma tarefa para hoje</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {dayTasks.map(task => (
-                        <Card key={task.id} className={`border ${getStatusColor(task.status)}`}>
-                          <CardContent className="p-3">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <h4 className="font-medium text-sm mb-1">{task.title}</h4>
-                                {task.subject && (
-                                  <div className="flex items-center gap-1 mb-1">
-                                    <div 
-                                      className="w-2 h-2 rounded-full"
-                                      style={{ backgroundColor: task.subject.color }}
-                                    />
-                                    <span className="text-xs text-gray-600">{task.subject.name}</span>
-                                  </div>
-                                )}
+          {/* Tarefas Compactas */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <CheckSquare className="h-4 w-4" />
+                Tarefas do Dia
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {dayTasks.length === 0 ? (
+                <div className="text-center py-6">
+                  <CheckSquare className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                  <p className="text-gray-500 text-sm">Nenhuma tarefa para hoje</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {dayTasks.map(task => (
+                    <Card key={task.id} className={`border hover:shadow-sm transition-shadow ${getStatusColor(task.status)}`}>
+                      <CardContent className="p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium text-sm mb-1">{task.title}</h4>
+                            {task.subject && (
+                              <div className="flex items-center gap-1">
+                                <div 
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: task.subject.color }}
+                                />
+                                <span className="text-xs text-gray-600">{task.subject.name}</span>
                               </div>
-                              <Badge variant="secondary" className="text-xs">
-                                {task.status}
-                              </Badge>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </main>
+                            )}
+                          </div>
+                          <Badge variant="secondary" className="text-xs">
+                            {task.status}
+                          </Badge>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     );
   }
 
-  // Week View
+  // Week View Otimizada
   return (
-    <div className="flex min-h-screen bg-background" data-testid="agenda-container">
-      <Sidebar />
-      
-      <div className="flex-1 ml-64">
-        <Header />
-        
-        <main className="p-6">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Agenda Semanal</h1>
-              <p className="text-gray-600 mt-2">
-                {format(weekStart, "dd 'de' MMMM", { locale: ptBR })} - {format(addDays(weekStart, 6), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button onClick={goToToday} variant="outline" size="sm">
-                Esta Semana
-              </Button>
-              <div className="flex items-center">
-                <Button onClick={() => navigateWeek('prev')} variant="outline" size="sm">
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button onClick={() => navigateWeek('next')} variant="outline" size="sm">
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-              <Select value={viewMode} onValueChange={(value: "day" | "week") => setViewMode(value)}>
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="day">Dia</SelectItem>
-                  <SelectItem value="week">Semana</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+    <div className="space-y-4" data-testid="agenda-container">
+      {/* Header Compacto */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-lg border">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Agenda Semanal</h1>
+          <p className="text-gray-600 text-sm">
+            {format(weekStart, "dd 'de' MMM", { locale: ptBR })} - {format(addDays(weekStart, 6), "dd 'de' MMM 'de' yyyy", { locale: ptBR })}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={goToToday} variant="outline" size="sm">Esta Semana</Button>
+          <Button onClick={() => navigateWeek('prev')} variant="outline" size="sm">
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button onClick={() => navigateWeek('next')} variant="outline" size="sm">
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Select value={viewMode} onValueChange={(value: "day" | "week") => setViewMode(value)}>
+            <SelectTrigger className="w-24">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="day">Dia</SelectItem>
+              <SelectItem value="week">Semana</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
 
-          <Card className="mb-6">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-8 border-b">
-                <div className="p-4 border-r bg-gray-50">
-                  <span className="text-sm font-medium text-gray-600">Horário</span>
+      {/* Grid Semanal Compacto */}
+      <Card className="overflow-hidden">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <div className="min-w-[700px]">
+              {/* Header Row */}
+              <div className="grid grid-cols-8 border-b bg-gray-50">
+                <div className="p-2 border-r">
+                  <span className="text-xs font-medium text-gray-600">Horário</span>
                 </div>
                 {weekDays.map((day, index) => {
                   const isToday = isSameDay(day, new Date());
                   return (
-                    <div key={day.toISOString()} className={`p-4 border-r text-center ${isToday ? 'bg-blue-50' : 'bg-gray-50'}`}>
-                      <div className="text-sm font-medium text-gray-900">
+                    <div key={day.toISOString()} className={`p-2 border-r text-center ${isToday ? 'bg-blue-50' : ''}`}>
+                      <div className="text-xs font-medium text-gray-900">
                         {getDayName(day, index)}
                       </div>
                       <div className={`text-xs ${isToday ? 'text-blue-600 font-semibold' : 'text-gray-500'}`}>
@@ -299,10 +279,11 @@ export default function Agenda() {
                 })}
               </div>
 
+              {/* Time Slots Compactos */}
               {HOURS.map(hour => (
                 <div key={hour} className="grid grid-cols-8 border-b last:border-b-0">
                   <div className="p-2 border-r bg-gray-50 text-center">
-                    <span className="text-sm text-gray-600">{hour}:00</span>
+                    <span className="text-xs text-gray-600">{hour}:00</span>
                   </div>
                   {weekDays.map((day) => {
                     const classAtTime = getClassAtTime(day, hour);
@@ -311,19 +292,19 @@ export default function Agenda() {
                     return (
                       <div 
                         key={day.toISOString()} 
-                        className={`p-2 border-r min-h-[60px] ${isToday ? 'bg-blue-25' : ''}`}
+                        className={`p-1 border-r min-h-[45px] ${isToday ? 'bg-blue-25' : ''}`}
                       >
                         {classAtTime && (
                           <div 
-                            className="rounded p-2 text-xs text-white font-medium shadow-sm"
+                            className="rounded p-1.5 text-xs text-white font-medium shadow-sm hover:shadow-md transition-shadow cursor-pointer"
                             style={{ backgroundColor: classAtTime.subject.color }}
                           >
-                            <div className="font-semibold mb-1">{classAtTime.subject.name}</div>
-                            <div className="opacity-90">{classAtTime.type}</div>
+                            <div className="font-semibold truncate">{classAtTime.subject.name}</div>
+                            <div className="opacity-90 truncate">{classAtTime.type}</div>
                             {classAtTime.location && (
-                              <div className="opacity-75 flex items-center gap-1">
-                                <MapPin className="h-3 w-3" />
-                                <span>{classAtTime.location}</span>
+                              <div className="opacity-75 flex items-center gap-1 mt-0.5">
+                                <MapPin className="h-2.5 w-2.5 flex-shrink-0" />
+                                <span className="truncate text-xs">{classAtTime.location}</span>
                               </div>
                             )}
                           </div>
@@ -333,65 +314,65 @@ export default function Agenda() {
                   })}
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-          {/* Tasks Overview */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CheckSquare className="h-5 w-5" />
-                Tarefas da Semana
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {weekDays.map((day, index) => {
-                  const dayTasks = getTasksForDay(day);
-                  const isToday = isSameDay(day, new Date());
-                  
-                  return (
-                    <Card key={day.toISOString()} className={`${isToday ? 'border-blue-200 bg-blue-50' : ''}`}>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm">
-                          {getDayName(day, index)}
-                          <div className="text-xs font-normal text-gray-500 mt-1">
-                            {format(day, "dd/MM")}
+      {/* Tarefas da Semana Compactas */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <CheckSquare className="h-4 w-4" />
+            Tarefas da Semana
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+            {weekDays.map((day, index) => {
+              const dayTasks = getTasksForDay(day);
+              const isToday = isSameDay(day, new Date());
+              
+              return (
+                <Card key={day.toISOString()} className={`${isToday ? 'border-blue-200 bg-blue-50' : 'hover:shadow-sm transition-shadow'}`}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs">
+                      {getDayName(day, index)}
+                      <div className="text-xs font-normal text-gray-500">
+                        {format(day, "dd/MM")}
+                      </div>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    {dayTasks.length === 0 ? (
+                      <p className="text-xs text-gray-500 text-center py-1">Nenhuma tarefa</p>
+                    ) : (
+                      <div className="space-y-1">
+                        {dayTasks.slice(0, 2).map(task => (
+                          <div key={task.id} className="text-xs">
+                            <div className="flex items-center gap-1">
+                              {task.subject && (
+                                <div 
+                                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: task.subject.color }}
+                                />
+                              )}
+                              <span className="truncate flex-1" title={task.title}>{task.title}</span>
+                            </div>
                           </div>
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="pt-0">
-                        {dayTasks.length === 0 ? (
-                          <p className="text-xs text-gray-500 text-center py-2">Nenhuma tarefa</p>
-                        ) : (
-                          <div className="space-y-2">
-                            {dayTasks.slice(0, 3).map(task => (
-                              <div key={task.id} className="text-xs">
-                                <div className="flex items-center gap-2">
-                                  {task.subject && (
-                                    <div 
-                                      className="w-2 h-2 rounded-full"
-                                      style={{ backgroundColor: task.subject.color }}
-                                    />
-                                  )}
-                                  <span className="truncate flex-1">{task.title}</span>
-                                </div>
-                              </div>
-                            ))}
-                            {dayTasks.length > 3 && (
-                              <p className="text-xs text-gray-500">+{dayTasks.length - 3} mais</p>
-                            )}
-                          </div>
+                        ))}
+                        {dayTasks.length > 2 && (
+                          <p className="text-xs text-gray-500">+{dayTasks.length - 2} mais</p>
                         )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </main>
-      </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

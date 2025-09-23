@@ -23,6 +23,15 @@ export async function apiRequest(
   return res;
 }
 
+export async function apiRequestJson<T = any>(
+  method: string,
+  url: string,
+  data?: unknown | undefined,
+): Promise<T> {
+  const res = await apiRequest(method, url, data);
+  return await res.json();
+}
+
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
@@ -47,11 +56,22 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      staleTime: 5 * 60 * 1000, // 5 minutos - dados ficam frescos por 5 min
+      cacheTime: 10 * 60 * 1000, // 10 minutos - cache mantido por 10 min
+      retry: (failureCount, error: any) => {
+        // Não retry em erros 4xx (client errors)
+        if (error?.message?.includes('4')) return false;
+        // Retry até 2 vezes para outros erros
+        return failureCount < 2;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     },
     mutations: {
-      retry: false,
+      retry: (failureCount, error: any) => {
+        // Não retry em erros 4xx para mutations
+        if (error?.message?.includes('4')) return false;
+        return failureCount < 1;
+      },
     },
   },
 });

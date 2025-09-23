@@ -4,424 +4,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda - MedStudios</title>
+    <meta name="theme-color" content="#66B2FF">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <link rel="icon" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons/calendar.svg">
+    <!-- Ícones serão implementados via CSS ou emojis -->
     <link rel="stylesheet" href="/styles/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Estilos específicos da página com guia de estilo */
-        .page-container {
-            background-color: var(--background);
-            min-height: 100vh;
-            padding: 24px;
-        }
-
-        .header-section {
-            background: linear-gradient(135deg, var(--card-purple) 0%, var(--card-green) 100%);
-            border-radius: var(--border-radius);
-            padding: 32px;
-            margin-bottom: 32px;
-            box-shadow: var(--shadow-medium);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 24px;
-            margin-bottom: 32px;
-        }
-
-        .stat-card {
-            background-color: var(--background);
-            border-radius: var(--border-radius);
-            padding: 24px;
-            box-shadow: var(--shadow-light);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-        }
-
-        .stat-card.total::before {
-            background: linear-gradient(90deg, var(--accent-purple), var(--card-purple));
-        }
-
-        .stat-card.pending::before {
-            background: linear-gradient(90deg, #FFB347, #FFA500);
-        }
-
-        .stat-card.urgent::before {
-            background: linear-gradient(90deg, #FF6B6B, #FF4757);
-        }
-
-        .stat-card.completed::before {
-            background: linear-gradient(90deg, var(--accent-green), var(--card-green));
-        }
-
-        .stat-card:hover {
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-4px);
-        }
-
-        .filters-section {
-            background-color: var(--background);
-            border-radius: var(--border-radius);
-            padding: 24px;
-            margin-bottom: 32px;
-            box-shadow: var(--shadow-medium);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-        .filters-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            align-items: end;
-        }
-
-        .tasks-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 24px;
-            margin-bottom: 32px;
-        }
-
-        .task-card {
-            background-color: var(--background);
-            border-radius: var(--border-radius);
-            padding: 24px;
-            box-shadow: var(--shadow-light);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .task-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-        }
-
-        .task-card.priority-baixa::before {
-            background: linear-gradient(90deg, var(--card-green), var(--accent-green));
-        }
-
-        .task-card.priority-media::before {
-            background: linear-gradient(90deg, #FFB347, #FFA500);
-        }
-
-        .task-card.priority-alta::before {
-            background: linear-gradient(90deg, #FF6B6B, #FF4757);
-        }
-
-        .task-card.priority-urgente::before {
-            background: linear-gradient(90deg, #8B0000, #DC143C);
-        }
-
-        .task-card:hover {
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-4px);
-        }
-
-        .task-form {
-            background-color: var(--background);
-            border-radius: var(--border-radius);
-            padding: 32px;
-            margin-bottom: 32px;
-            box-shadow: var(--shadow-medium);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            display: none;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .form-group label {
-            color: var(--foreground);
-            font-weight: 500;
-            font-size: 14px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            padding: 12px 16px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            background-color: var(--background);
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: var(--accent-purple);
-            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border-radius: 8px;
-            border: none;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-green));
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-medium);
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, var(--accent-green), var(--card-green));
-            color: white;
-        }
-
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-medium);
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #FF6B6B, #FF4757);
-            color: white;
-        }
-
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-medium);
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, var(--text-gray), #9CA3AF);
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-medium);
-        }
-
-        .badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .badge-pendente {
-            background: linear-gradient(135deg, #FFB347, #FFA500);
-            color: white;
-        }
-
-        .badge-em-andamento {
-            background: linear-gradient(135deg, var(--accent-purple), var(--card-purple));
-            color: white;
-        }
-
-        .badge-concluida {
-            background: linear-gradient(135deg, var(--accent-green), var(--card-green));
-            color: white;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 64px 32px;
-            color: var(--text-gray);
-        }
-
-        /* Navegação atualizada */
-        .navbar {
-            background: linear-gradient(135deg, var(--background) 0%, var(--card-purple) 100%);
-            padding: 16px 24px;
-            border-radius: var(--border-radius);
-            margin-bottom: 24px;
-            box-shadow: var(--shadow-light);
-        }
-
-        .navbar ul {
-            list-style: none;
-            display: flex;
-            gap: 24px;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-        }
-
-        .navbar a {
-            color: var(--foreground);
-            text-decoration: none;
-            font-weight: 500;
-            padding: 8px 16px;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .navbar a:hover,
-        .navbar a.active {
-            background-color: var(--accent-purple);
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            .page-container {
-                padding: 16px;
-            }
-            
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 16px;
-            }
-            
-            .tasks-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-            
-            .filters-grid {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
-            
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-            
-            .navbar ul {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-            
-            /* Botões responsivos em formulários - seletor corrigido */
-            .task-form div[style*="display: flex"] {
-                flex-direction: column !important;
-                align-items: stretch !important;
-                gap: 12px !important;
-            }
-            
-            .task-form .btn {
-                width: 100% !important;
-                max-width: none !important;
-                justify-content: center;
-                min-width: auto !important;
-            }
-        }
-        
-        @media (min-width: 769px) {
-            /* Botões em desktop mantêm largura automática */
-            .task-form .btn {
-                width: auto;
-                min-width: 120px;
-            }
-        }
+        /* Estilos específicos da página agenda */
     </style>
 </head>
-<body>
-    <div class="page-container">
+<body class="bg-background text-foreground">
+    <div class="container mx-auto p-6">
         <!-- Navegação -->
-        <nav class="navbar">
-            <ul>
-                <li><a href="/index.html">🏠 Dashboard</a></li>
-                <li><a href="/cronograma.html">📅 Cronograma</a></li>
-                <li><a href="/agenda.html" class="active">📋 Agenda</a></li>
-                <li><a href="/disciplinas.html">📚 Disciplinas</a></li>
-                <li><a href="/professores.html">👨‍🏫 Professores</a></li>
-                <li><a href="/semestre.html">🎓 Semestre</a></li>
-                <li><a href="/progresso.html">📊 Progresso</a></li>
-                <li><a href="/planejamento.html">🎯 Planejamento</a></li>
+        <nav class="bg-card border border-border rounded-lg p-4 mb-6 shadow-sm">
+            <ul class="flex flex-wrap gap-2">
+                <li><a href="/index.html" class="nav-link">
+                    🏠 Dashboard
+                </a></li>
+                <li><a href="/cronograma.html" class="nav-link">
+                    📅 Cronograma
+                </a></li>
+                <li><a href="/agenda.html" class="nav-link nav-link-active">
+                    📋 Agenda
+                </a></li>
+                <li><a href="/disciplinas.html" class="nav-link">
+                    📚 Disciplinas
+                </a></li>
+                <li><a href="/professores.html" class="nav-link">
+                    👨‍🏫 Professores
+                </a></li>
+                <li><a href="/semestre.html" class="nav-link">
+                    🎓 Semestre
+                </a></li>
+                <li><a href="/progresso.html" class="nav-link">
+                    📈 Progresso
+                </a></li>
+                <li><a href="/planejamento.html" class="nav-link">
+                    🎯 Planejamento
+                </a></li>
             </ul>
         </nav>
 
         <!-- Cabeçalho -->
-        <div class="header-section">
-            <h1 style="color: var(--foreground); margin-bottom: 8px;">📋 Agenda de Tarefas</h1>
-            <p style="color: var(--text-gray); font-size: 18px;">Organize e acompanhe suas tarefas e compromissos acadêmicos</p>
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-foreground mb-2 flex items-center gap-3">
+                📋 Agenda de Tarefas
+            </h1>
+            <p class="text-muted-foreground">Organize e acompanhe suas tarefas e compromissos acadêmicos</p>
         </div>
 
         <!-- Estatísticas -->
-        <div class="stats-grid">
-            <div class="stat-card total">
-                <h3 style="color: var(--accent-purple); margin-bottom: 8px;">Total</h3>
-                <p style="font-size: 2.5rem; font-weight: 700; color: var(--foreground); margin: 0;" id="totalTarefas">0</p>
-                <p style="color: var(--text-gray); font-size: 14px; margin-top: 8px;">Tarefas cadastradas</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-primary mb-1" id="totalTarefas">0</div>
+                <div class="text-sm text-muted-foreground">Total</div>
+                <div class="text-xs text-muted-foreground mt-1">Tarefas cadastradas</div>
             </div>
-            <div class="stat-card pending">
-                <h3 style="color: #FFA500; margin-bottom: 8px;">Pendentes</h3>
-                <p style="font-size: 2.5rem; font-weight: 700; color: var(--foreground); margin: 0;" id="tarefasPendentes">0</p>
-                <p style="color: var(--text-gray); font-size: 14px; margin-top: 8px;">Aguardando execução</p>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-orange-600 mb-1" id="tarefasPendentes">0</div>
+                <div class="text-sm text-muted-foreground">Pendentes</div>
+                <div class="text-xs text-muted-foreground mt-1">Aguardando execução</div>
             </div>
-            <div class="stat-card urgent">
-                <h3 style="color: #FF4757; margin-bottom: 8px;">Urgentes</h3>
-                <p style="font-size: 2.5rem; font-weight: 700; color: var(--foreground); margin: 0;" id="tarefasUrgentes">0</p>
-                <p style="color: var(--text-gray); font-size: 14px; margin-top: 8px;">Prioridade máxima</p>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-red-600 mb-1" id="tarefasUrgentes">0</div>
+                <div class="text-sm text-muted-foreground">Urgentes</div>
+                <div class="text-xs text-muted-foreground mt-1">Prioridade máxima</div>
             </div>
-            <div class="stat-card completed">
-                <h3 style="color: var(--accent-green); margin-bottom: 8px;">Concluídas</h3>
-                <p style="font-size: 2.5rem; font-weight: 700; color: var(--foreground); margin: 0;" id="tarefasConcluidas">0</p>
-                <p style="color: var(--text-gray); font-size: 14px; margin-top: 8px;">Finalizadas</p>
+            <div class="card text-center">
+                <div class="text-2xl font-bold text-green-600 mb-1" id="tarefasConcluidas">0</div>
+                <div class="text-sm text-muted-foreground">Concluídas</div>
+                <div class="text-xs text-muted-foreground mt-1">Finalizadas</div>
             </div>
         </div>
 
         <!-- Ações -->
-        <div style="margin-bottom: 32px;">
+        <div class="mb-6">
             <button class="btn btn-primary" onclick="showAddForm()">
                 ➕ Adicionar Nova Tarefa
             </button>
         </div>
 
         <!-- Formulário de Adicionar/Editar Tarefa -->
-        <div id="tarefaForm" class="task-form">
-            <h2 id="formTitle" style="color: var(--foreground); margin-bottom: 24px;">Adicionar Tarefa</h2>
+        <div id="tarefaForm" class="card hidden">
+            <h2 id="formTitle" class="text-xl font-semibold mb-6">Adicionar Tarefa</h2>
             <form id="tarefaFormElement">
                 <input type="hidden" id="tarefaId">
                 
-                <div class="form-grid">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                     <div class="form-group">
-                        <label for="tarefaTitulo">Título da Tarefa</label>
-                        <input type="text" id="tarefaTitulo" placeholder="Ex: Estudar Sistema Cardiovascular" required>
+                        <label for="tarefaTitulo" class="form-label">Título da Tarefa</label>
+                        <input type="text" id="tarefaTitulo" class="form-input" placeholder="Ex: Estudar Sistema Cardiovascular" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="tarefaDisciplina">Disciplina</label>
-                        <select id="tarefaDisciplina" required>
+                        <label for="tarefaDisciplina" class="form-label">Disciplina</label>
+                        <select id="tarefaDisciplina" class="form-select" required>
                             <option value="">Selecione uma disciplina</option>
                             <option value="Anatomia Humana">Anatomia Humana</option>
                             <option value="Fisiologia">Fisiologia</option>
@@ -434,8 +111,8 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="tarefaTipo">Tipo de Tarefa</label>
-                        <select id="tarefaTipo" required>
+                        <label for="tarefaTipo" class="form-label">Tipo de Tarefa</label>
+                        <select id="tarefaTipo" class="form-select" required>
                             <option value="">Selecione o tipo</option>
                             <option value="Estudo">📖 Estudo</option>
                             <option value="Prova">📝 Prova</option>
@@ -447,13 +124,13 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="tarefaDataVencimento">Data de Vencimento</label>
-                        <input type="date" id="tarefaDataVencimento" required>
+                        <label for="tarefaDataVencimento" class="form-label">Data de Vencimento</label>
+                        <input type="date" id="tarefaDataVencimento" class="form-input" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="tarefaPrioridade">Prioridade</label>
-                        <select id="tarefaPrioridade" required>
+                        <label for="tarefaPrioridade" class="form-label">Prioridade</label>
+                        <select id="tarefaPrioridade" class="form-select" required>
                             <option value="">Selecione a prioridade</option>
                             <option value="Baixa">🟢 Baixa</option>
                             <option value="Média">🟡 Média</option>
@@ -463,8 +140,8 @@
                     </div>
                     
                     <div class="form-group">
-                        <label for="tarefaStatus">Status</label>
-                        <select id="tarefaStatus" required>
+                        <label for="tarefaStatus" class="form-label">Status</label>
+                        <select id="tarefaStatus" class="form-select" required>
                             <option value="Pendente">⏳ Pendente</option>
                             <option value="Em Andamento">🔄 Em Andamento</option>
                             <option value="Concluída">✅ Concluída</option>
@@ -472,25 +149,30 @@
                     </div>
                 </div>
                 
-                <div class="form-group" style="grid-column: 1 / -1;">
-                    <label for="tarefaDescricao">Descrição</label>
-                    <textarea id="tarefaDescricao" rows="3" placeholder="Descreva os detalhes da tarefa..."></textarea>
+                <div class="form-group mb-6">
+                    <label for="tarefaDescricao" class="form-label">Descrição</label>
+                    <textarea id="tarefaDescricao" rows="3" class="form-textarea" placeholder="Descreva os detalhes da tarefa..."></textarea>
                 </div>
                 
-                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                <div class="flex gap-3 justify-end">
                     <button type="button" class="btn btn-secondary" onclick="hideForm()">Cancelar</button>
-                    <button type="submit" class="btn btn-success">💾 Salvar Tarefa</button>
+                    <button type="submit" class="btn btn-primary">
+                        💾 Salvar Tarefa
+                    </button>
                 </div>
             </form>
         </div>
 
         <!-- Filtros -->
-        <div class="filters-section">
-            <h3 style="color: var(--foreground); margin-bottom: 20px;">🔍 Filtros</h3>
-            <div class="filters-grid">
+        <div class="card mb-6">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                🔍
+                Filtros
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="form-group">
-                    <label for="filtroStatus">Status</label>
-                    <select id="filtroStatus" onchange="filtrarTarefas()">
+                    <label for="filtroStatus" class="form-label">Status</label>
+                    <select id="filtroStatus" class="form-select" onchange="filtrarTarefas()">
                         <option value="">Todos os Status</option>
                         <option value="Pendente">Pendente</option>
                         <option value="Em Andamento">Em Andamento</option>
@@ -498,8 +180,8 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="filtroPrioridade">Prioridade</label>
-                    <select id="filtroPrioridade" onchange="filtrarTarefas()">
+                    <label for="filtroPrioridade" class="form-label">Prioridade</label>
+                    <select id="filtroPrioridade" class="form-select" onchange="filtrarTarefas()">
                         <option value="">Todas as Prioridades</option>
                         <option value="Baixa">Baixa</option>
                         <option value="Média">Média</option>
@@ -508,8 +190,8 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="filtroDisciplina">Disciplina</label>
-                    <select id="filtroDisciplina" onchange="filtrarTarefas()">
+                    <label for="filtroDisciplina" class="form-label">Disciplina</label>
+                    <select id="filtroDisciplina" class="form-select" onchange="filtrarTarefas()">
                         <option value="">Todas as Disciplinas</option>
                         <option value="Anatomia Humana">Anatomia Humana</option>
                         <option value="Fisiologia">Fisiologia</option>
@@ -521,21 +203,26 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>&nbsp;</label>
-                    <button class="btn btn-secondary" onclick="limparFiltros()">🗑️ Limpar Filtros</button>
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-secondary" onclick="limparFiltros()">
+                        🗑️ Limpar Filtros
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Lista de Tarefas -->
-        <div id="tarefasGrid" class="tasks-grid">
+        <div id="tarefasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Tarefas serão carregadas dinamicamente -->
         </div>
 
         <!-- Estado Vazio -->
-        <div id="emptyState" class="empty-state" style="display: none;">
-            <h3 style="color: var(--text-gray); margin-bottom: 16px;">📋 Nenhuma tarefa encontrada</h3>
-            <p style="color: var(--text-gray); margin-bottom: 24px;">Adicione sua primeira tarefa ou ajuste os filtros para ver resultados.</p>
+        <div id="emptyState" class="text-center py-12 hidden">
+            <div class="mb-6">
+                <div class="text-6xl text-muted-foreground">📋</div>
+            </div>
+            <h3 class="text-xl font-semibold mb-4 text-muted-foreground">Nenhuma tarefa encontrada</h3>
+            <p class="text-muted-foreground mb-6">Adicione sua primeira tarefa ou ajuste os filtros para ver resultados.</p>
             <button class="btn btn-primary" onclick="showAddForm()">
                 ➕ Adicionar Primeira Tarefa
             </button>
@@ -596,64 +283,88 @@
             const emptyState = document.getElementById('emptyState');
             
             if (tarefasFiltradas.length === 0) {
-                grid.style.display = 'none';
-                emptyState.style.display = 'block';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
                 return;
             }
             
-            grid.style.display = 'grid';
-            emptyState.style.display = 'none';
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
             grid.innerHTML = '';
             
             tarefasFiltradas.forEach(tarefa => {
                 const card = document.createElement('div');
-                card.className = `task-card priority-${tarefa.prioridade.toLowerCase()}`;
+                card.className = `card card-hover priority-${tarefa.prioridade.toLowerCase()}`;
                 
                 const dataFormatada = new Date(tarefa.dataVencimento).toLocaleDateString('pt-BR');
                 const diasRestantes = Math.ceil((new Date(tarefa.dataVencimento) - new Date()) / (1000 * 60 * 60 * 24));
                 
+                const statusIcon = {
+                    'Pendente': '⏰',
+                    'Em Andamento': '🔄',
+                    'Concluída': '✅'
+                };
+                
+                const prioridadeIcon = {
+                    'Baixa': '⬇️',
+                    'Média': '➖',
+                    'Alta': '⬆️',
+                    'Urgente': '⚠️'
+                };
+                
                 card.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                        <h4 style="color: var(--foreground); margin: 0; font-size: 18px; font-weight: 600;">${tarefa.titulo}</h4>
-                        <span class="badge badge-${tarefa.status.toLowerCase().replace(' ', '-')}">${tarefa.status}</span>
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="text-lg font-semibold text-foreground">${tarefa.titulo}</h4>
+                        <span class="badge badge-${tarefa.status.toLowerCase().replace(' ', '-')} flex items-center gap-1">
+                            ${statusIcon[tarefa.status]}
+                            ${tarefa.status}
+                        </span>
                     </div>
                     
-                    <p style="margin: 0 0 16px 0; color: var(--text-gray); font-size: 14px; line-height: 1.5;">${tarefa.descricao}</p>
+                    <p class="text-sm text-muted-foreground mb-4 line-clamp-2">${tarefa.descricao}</p>
                     
-                    <div style="margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                    <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
                         <div>
-                            <strong style="color: var(--foreground);">Disciplina:</strong><br>
-                            <span style="color: var(--text-gray);">${tarefa.disciplina}</span>
+                            <span class="font-medium text-foreground">Disciplina:</span><br>
+                            <span class="text-muted-foreground">${tarefa.disciplina}</span>
                         </div>
                         <div>
-                            <strong style="color: var(--foreground);">Tipo:</strong><br>
-                            <span style="color: var(--text-gray);">${tarefa.tipo}</span>
+                            <span class="font-medium text-foreground">Tipo:</span><br>
+                            <span class="text-muted-foreground">${tarefa.tipo}</span>
                         </div>
                         <div>
-                            <strong style="color: var(--foreground);">Vencimento:</strong><br>
-                            <span style="color: var(--text-gray);">${dataFormatada}</span>
+                            <span class="font-medium text-foreground">Vencimento:</span><br>
+                            <span class="text-muted-foreground">${dataFormatada}</span>
                         </div>
                         <div>
-                            <strong style="color: var(--foreground);">Prioridade:</strong><br>
-                            <span style="color: ${getPrioridadeColor(tarefa.prioridade)};">${tarefa.prioridade}</span>
+                            <span class="font-medium text-foreground">Prioridade:</span><br>
+                            <span class="flex items-center gap-1 text-${getPrioridadeColorClass(tarefa.prioridade)}">
+                                ${prioridadeIcon[tarefa.prioridade]}
+                                ${tarefa.prioridade}
+                            </span>
                         </div>
                     </div>
                     
                     ${diasRestantes >= 0 ? 
-                        `<div style="margin-bottom: 20px; padding: 8px 12px; border-radius: 6px; background-color: ${diasRestantes <= 3 ? 'rgba(255, 107, 107, 0.1)' : 'rgba(32, 178, 170, 0.1)'}; font-size: 14px;">
-                            <strong style="color: ${diasRestantes <= 3 ? '#FF4757' : 'var(--accent-green)'};">Dias restantes:</strong> ${diasRestantes}
+                        `<div class="mb-4 p-3 rounded-lg ${diasRestantes <= 3 ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'} text-sm">
+                            <span class="font-medium">Dias restantes:</span> ${diasRestantes}
                         </div>` :
-                        `<div style="margin-bottom: 20px; padding: 8px 12px; border-radius: 6px; background-color: rgba(255, 107, 107, 0.1); font-size: 14px;">
-                            <strong style="color: #FF4757;">Atrasada por:</strong> ${Math.abs(diasRestantes)} dias
+                        `<div class="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+                            <span class="font-medium">Atrasada por:</span> ${Math.abs(diasRestantes)} dias
                         </div>`
                     }
                     
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn btn-primary" onclick="editTarefa(${tarefa.id})" style="flex: 1; font-size: 12px; padding: 8px 12px;">✏️ Editar</button>
-                        <button class="btn btn-success" onclick="toggleStatus(${tarefa.id})" style="flex: 1; font-size: 12px; padding: 8px 12px;">
-                            ${tarefa.status === 'Concluída' ? '🔄 Reabrir' : '✅ Concluir'}
+                    <div class="flex gap-2">
+                        <button class="btn btn-outline btn-sm flex-1" onclick="editTarefa(${tarefa.id})">
+                            ✏️ Editar
                         </button>
-                        <button class="btn btn-danger" onclick="deleteTarefa(${tarefa.id})" style="flex: 1; font-size: 12px; padding: 8px 12px;">🗑️ Excluir</button>
+                        <button class="btn ${tarefa.status === 'Concluída' ? 'btn-secondary' : 'btn-success'} btn-sm flex-1" onclick="toggleStatus(${tarefa.id})">
+                            ${tarefa.status === 'Concluída' ? '🔄' : '✅'}
+                            ${tarefa.status === 'Concluída' ? 'Reabrir' : 'Concluir'}
+                        </button>
+                        <button class="btn btn-destructive btn-sm flex-1" onclick="deleteTarefa(${tarefa.id})">
+                            🗑️ Excluir
+                        </button>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -670,6 +381,16 @@
                 case 'Média': return 'var(--accent-purple)';
                 case 'Baixa': return 'var(--accent-green)';
                 default: return 'var(--text-gray)';
+            }
+        }
+
+        function getPrioridadeColorClass(prioridade) {
+            switch(prioridade) {
+                case 'Urgente': return 'destructive';
+                case 'Alta': return 'warning';
+                case 'Média': return 'primary';
+                case 'Baixa': return 'success';
+                default: return 'muted-foreground';
             }
         }
 
@@ -711,13 +432,13 @@
             document.getElementById('formTitle').textContent = 'Adicionar Nova Tarefa';
             document.getElementById('tarefaFormElement').reset();
             document.getElementById('tarefaStatus').value = 'Pendente';
-            document.getElementById('tarefaForm').style.display = 'block';
+            document.getElementById('tarefaForm').classList.remove('hidden');
             document.getElementById('tarefaForm').scrollIntoView({ behavior: 'smooth' });
         }
 
         // Função para esconder formulário
         function hideForm() {
-            document.getElementById('tarefaForm').style.display = 'none';
+            document.getElementById('tarefaForm').classList.add('hidden');
             editingTarefaId = null;
         }
 
@@ -735,7 +456,7 @@
                 document.getElementById('tarefaDataVencimento').value = tarefa.dataVencimento;
                 document.getElementById('tarefaPrioridade').value = tarefa.prioridade;
                 document.getElementById('tarefaStatus').value = tarefa.status;
-                document.getElementById('tarefaForm').style.display = 'block';
+                document.getElementById('tarefaForm').classList.remove('hidden');
                 document.getElementById('tarefaForm').scrollIntoView({ behavior: 'smooth' });
             }
         }

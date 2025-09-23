@@ -1,17 +1,19 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
+import { useState, lazy, Suspense } from "react";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, CheckSquare, Clock, Play, AlertTriangle, Calendar } from "lucide-react";
 import type { TaskWithSubject } from "@shared/schema";
-import TaskModal from "@/components/modals/task-modal";
 import { formatRelativeDate } from "@/lib/date-utils";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequestJson } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { LoadingSpinner, LoadingCard, LoadingSkeleton, EmptyState } from '@/components/ui/loading';
+
+// Lazy loading do modal para melhor performance
+const TaskModal = lazy(() => import("@/components/modals/task-modal"));
 
 export default function Tarefas() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -22,11 +24,12 @@ export default function Tarefas() {
   
   const { data: tasks, isLoading } = useQuery<TaskWithSubject[]>({
     queryKey: ['/api/tasks'],
+    queryFn: () => apiRequestJson<TaskWithSubject[]>("GET", "/api/tasks"),
   });
 
   const updateTaskMutation = useMutation({
     mutationFn: async ({ taskId, status }: { taskId: string; status: string }) => {
-      await apiRequest("PUT", `/api/tasks/${taskId}`, { status });
+      await apiRequestJson("PUT", `/api/tasks/${taskId}`, { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
@@ -35,13 +38,13 @@ export default function Tarefas() {
       queryClient.invalidateQueries({ queryKey: ['/api/subjects/stats'] });
       toast({
         title: "Sucesso",
-        description: "Status da tarefa atualizado!",
+            description: "Status da tarefa atualizado!",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Erro",
-        description: error.message || "Erro ao atualizar tarefa",
+            description: error.message || "Erro ao atualizar tarefa",
         variant: "destructive",
       });
     },
@@ -50,11 +53,11 @@ export default function Tarefas() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'Pendente':
-        return Clock;
-      case 'Em Andamento':
-        return Play;
-      case 'Concluído':
-        return CheckSquare;
+          return Clock;
+        case 'Em Andamento':
+          return Play;
+        case 'Concluído':
+          return CheckSquare;
       default:
         return AlertTriangle;
     }
@@ -63,11 +66,11 @@ export default function Tarefas() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Pendente':
-        return 'bg-warning/10 text-warning border-warning/20';
-      case 'Em Andamento':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'Concluído':
-        return 'bg-secondary/10 text-secondary border-secondary/20';
+          return 'bg-warning/10 text-warning border-warning/20';
+        case 'Em Andamento':
+          return 'bg-blue-100 text-blue-800 border-blue-200';
+        case 'Concluído':
+          return 'bg-green-100 text-green-800';
       default:
         return 'bg-accent/10 text-accent border-accent/20';
     }
@@ -121,8 +124,33 @@ export default function Tarefas() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-lg text-muted-foreground">Carregando tarefas...</div>
+      <div className="space-y-6" data-testid="tarefas-container">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <LoadingSkeleton lines={1} className="w-80 h-8" />
+            <LoadingSkeleton lines={1} className="w-96 h-5 mt-2" />
+          </div>
+          <LoadingSkeleton lines={1} className="w-32 h-10" />
+        </div>
+
+        {/* Stats Cards Skeleton */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <LoadingCard key={index} />
+          ))}
+        </div>
+
+        {/* Filter Skeleton */}
+        <div className="flex justify-between items-center mb-4">
+          <LoadingSkeleton lines={1} className="w-48 h-10" />
+        </div>
+
+        {/* Tasks List Skeleton */}
+        <div className="space-y-4">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <LoadingCard key={index} className="h-32" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -130,18 +158,12 @@ export default function Tarefas() {
   const taskStats = {
     total: tasks?.length || 0,
     pendente: tasks?.filter(t => t.status === 'Pendente').length || 0,
-    emAndamento: tasks?.filter(t => t.status === 'Em Andamento').length || 0,
-    concluido: tasks?.filter(t => t.status === 'Concluído').length || 0,
+      emAndamento: tasks?.filter(t => t.status === 'Em Andamento').length || 0,
+      concluido: tasks?.filter(t => t.status === 'Concluído').length || 0,
   };
 
   return (
-    <div className="flex min-h-screen bg-background" data-testid="tarefas-container">
-      <Sidebar />
-      
-      <div className="flex-1 ml-64">
-        <Header />
-        
-        <main className="p-6">
+    <div className="space-y-6" data-testid="tarefas-container">
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Gerenciador de Tarefas</h1>
@@ -196,7 +218,7 @@ export default function Tarefas() {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600">Concluídas</p>
+                    <p className="text-sm text-gray-600">Concluidas</p>
                     <p className="text-2xl font-bold text-secondary">{taskStats.concluido}</p>
                   </div>
                   <CheckSquare className="h-8 w-8 text-secondary" />
@@ -308,16 +330,32 @@ export default function Tarefas() {
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="Pendente">Pendente</SelectItem>
-                                <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-                                <SelectItem value="Concluído">Concluído</SelectItem>
+                        <SelectItem value="Em Andamento">Em Andamento</SelectItem>
+                        <SelectItem value="Concluído">Concluído</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="outline" onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}>
+                          <div className="flex gap-3">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}
+                              className="h-9 px-4 border-2 border-blue-200 text-blue-700 hover:border-blue-300 hover:bg-blue-50 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                              </svg>
                               Editar
                             </Button>
-                            <Button size="sm" variant="destructive" onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}
+                              className="h-9 px-4 border-2 border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
                               Remover
                             </Button>
                           </div>
@@ -329,14 +367,18 @@ export default function Tarefas() {
               })
             )}
           </div>
-        </main>
-      </div>
 
-      <TaskModal 
-        isOpen={isModalOpen} 
-        onClose={() => { setIsModalOpen(false); setSelectedTask(null); }} 
-        task={selectedTask}
-      />
+      {isModalOpen && (
+        <ErrorBoundary>
+          <Suspense fallback={<LoadingSpinner size="lg" />}>
+            <TaskModal 
+              isOpen={isModalOpen} 
+              onClose={() => { setIsModalOpen(false); setSelectedTask(null); }} 
+              task={selectedTask}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </div>
   );
 }

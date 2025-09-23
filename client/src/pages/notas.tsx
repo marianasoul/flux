@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +9,7 @@ import { Plus, TrendingUp, Calendar, Award, Target } from "lucide-react";
 import type { GradeWithSubject, Subject } from "@shared/schema";
 import GradeModal from "@/components/modals/grade-modal";
 import { formatDate } from "@/lib/date-utils";
+import { LoadingSpinner, LoadingCard, LoadingSkeleton, EmptyState } from '@/components/ui/loading';
 
 export default function Notas() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -74,8 +73,36 @@ export default function Notas() {
 
   if (gradesLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-lg text-muted-foreground">Carregando notas...</div>
+      <div className="space-y-6" data-testid="notas-container">
+        {/* Header Skeleton */}
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <LoadingSkeleton lines={1} className="w-64 h-8" />
+            <LoadingSkeleton lines={1} className="w-96 h-5 mt-2" />
+          </div>
+          <LoadingSkeleton lines={1} className="w-40 h-12" />
+        </div>
+
+        {/* Stats Cards Skeleton */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <LoadingCard key={index} />
+          ))}
+        </div>
+
+        {/* Content Grid Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Subject Averages Skeleton */}
+          <LoadingCard className="h-96" />
+          
+          {/* Grades List Skeleton */}
+          <div className="lg:col-span-2 space-y-4">
+            <LoadingCard className="h-16" />
+            {Array.from({ length: 5 }).map((_, index) => (
+              <LoadingCard key={index} className="h-24" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -88,13 +115,7 @@ export default function Notas() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background" data-testid="notas-container">
-      <Sidebar />
-      
-      <div className="flex-1 ml-64">
-        <Header />
-        
-        <main className="p-6">
+    <div className="space-y-6" data-testid="notas-container">
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Minhas Notas</h1>
@@ -166,13 +187,13 @@ export default function Notas() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
-                  Médias por Disciplina
+                  Medias por Disciplina
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {subjectAverages.length === 0 ? (
                   <p className="text-center text-gray-500 py-4">
-                    Nenhuma disciplina cadastrada
+                    Nenhuma disciplina com notas encontrada
                   </p>
                 ) : (
                   subjectAverages.map(subject => (
@@ -304,8 +325,7 @@ export default function Notas() {
               </div>
             </div>
           </div>
-        </main>
-      </div>
+
 
       <GradeModal 
         isOpen={isModalOpen} 

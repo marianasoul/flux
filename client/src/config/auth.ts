@@ -1,7 +1,7 @@
 // Configuração de autenticação do cliente
 export const authConfig = {
   // Controle principal - alterar para true quando quiser ativar login obrigatório
-  enabled: false, // ✅ false = acesso livre, true = login obrigatório
+  enabled: true, // ✅ false = acesso livre, true = login obrigatório
   
   // Opções de interface
   showLoginButton: true, // Mostrar botão "Login" no header

@@ -2,7 +2,7 @@
 export const config = {
   // Controle de autenticação - alterar para true quando quiser ativar login obrigatório
   auth: {
-    enabled: false, // ✅ false = acesso livre, true = login obrigatório
+    enabled: true, // ✅ false = acesso livre, true = login obrigatório
     requireLogin: false, // Para futuras funcionalidades que precisem de usuário específico
     allowGuestAccess: true, // Permitir acesso como convidado
   },

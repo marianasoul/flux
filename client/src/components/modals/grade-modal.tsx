@@ -90,7 +90,7 @@ export default function GradeModal({ isOpen, onClose }: GradeModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md w-full mx-4" data-testid="modal-grade">
+      <DialogContent className="max-w-md w-full mx-4 bg-white" data-testid="modal-grade">
         <DialogHeader>
           <DialogTitle>Registrar Nova Nota</DialogTitle>
         </DialogHeader>
@@ -113,7 +113,7 @@ export default function GradeModal({ isOpen, onClose }: GradeModalProps) {
 
           <div>
             <Label htmlFor="subjectId">Disciplina</Label>
-            <Select onValueChange={(value) => form.setValue("subjectId", value)} data-testid="select-grade-subject">
+            <Select value={form.watch("subjectId")} onValueChange={(value) => form.setValue("subjectId", value)} data-testid="select-grade-subject">
               <SelectTrigger>
                 <SelectValue placeholder="Selecione uma disciplina" />
               </SelectTrigger>

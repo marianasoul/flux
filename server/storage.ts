@@ -1,7 +1,15 @@
-import { type Subject, type Class, type Task, type Grade, type StudyPlan, type InsertSubject, type InsertClass, type InsertTask, type InsertGrade, type InsertStudyPlan, type ClassWithSubject, type TaskWithSubject, type GradeWithSubject, type SubjectWithStats } from "../shared/schema.ts";
+import { type User, type Subject, type Class, type Task, type Grade, type StudyPlan, type InsertUser, type InsertSubject, type InsertClass, type InsertTask, type InsertGrade, type InsertStudyPlan, type ClassWithSubject, type TaskWithSubject, type GradeWithSubject, type SubjectWithStats } from "../shared/schema.ts";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
+  // Users
+  getUsers(): Promise<User[]>;
+  getUser(id: string): Promise<User | undefined>;
+  getUserById(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: string): Promise<boolean>;
   // Subjects
   getSubjects(): Promise<Subject[]>;
   getSubject(id: string): Promise<Subject | undefined>;
@@ -46,6 +54,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private users: Map<string, User> = new Map();
   private subjects: Map<string, Subject> = new Map();
   private classes: Map<string, Class> = new Map();
   private tasks: Map<string, Task> = new Map();
@@ -260,6 +269,46 @@ export class MemStorage implements IStorage {
     ];
 
     grades.forEach(g => this.grades.set(g.id, g));
+  }
+
+  // Users
+  async getUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const user: User = {
+      id: randomUUID(),
+      ...userData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async updateUser(id: string, userData: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    const updatedUser = { ...user, ...userData, updatedAt: new Date() };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    return this.users.delete(id);
   }
 
   // Subjects

@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Disciplinas - MedStudios</title>
+    <meta name="theme-color" content="#66B2FF">
+    <link rel="apple-touch-icon" href="/icon-192x192.png">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="stylesheet" href="/styles/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons-sprite.svg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons.min.css">
     <style>
-        /* Estilos específicos da página com guia de estilo */
+        /* Estilos específicos da página disciplinas */
         .page-container {
             background-color: var(--background);
             min-height: 100vh;
@@ -295,51 +297,53 @@
         }
     </style>
 </head>
-<body>
-    <div class="page-container">
+<body class="bg-background text-foreground">
+    <div class="container mx-auto px-6 py-8">
         <!-- Navegação -->
-        <nav class="navbar">
-            <ul>
-                <li><a href="/index.html">🏠 Dashboard</a></li>
-                <li><a href="/cronograma.html">📅 Cronograma</a></li>
-                <li><a href="/agenda.html">📋 Agenda</a></li>
-                <li><a href="/disciplinas.html" class="active">📚 Disciplinas</a></li>
-                <li><a href="/professores.html">👨‍🏫 Professores</a></li>
-                <li><a href="/semestre.html">🎓 Semestre</a></li>
-                <li><a href="/progresso.html">📊 Progresso</a></li>
-                <li><a href="/planejamento.html">🎯 Planejamento</a></li>
+        <nav class="mb-8">
+            <ul class="flex flex-wrap gap-2 md:gap-4">
+                <li><a href="/index.html" class="nav-link">🏠 Dashboard</a></li>
+                <li><a href="/cronograma.html" class="nav-link">📅 Cronograma</a></li>
+                <li><a href="/agenda.html" class="nav-link">📋 Agenda</a></li>
+                <li><a href="/disciplinas.html" class="nav-link nav-link-active">📚 Disciplinas</a></li>
+                <li><a href="/professores.html" class="nav-link">👨‍🏫 Professores</a></li>
+                <li><a href="/semestre.html" class="nav-link">🎓 Semestre</a></li>
+                <li><a href="/progresso.html" class="nav-link">📈 Progresso</a></li>
+                <li><a href="/planejamento.html" class="nav-link">🎯 Planejamento</a></li>
             </ul>
         </nav>
 
         <!-- Cabeçalho -->
-        <div class="header-section">
-            <h1 style="color: var(--foreground); margin-bottom: 8px;">📚 Gestão de Disciplinas</h1>
-            <p style="color: var(--text-gray); font-size: 18px;">Organize e acompanhe o progresso das suas matérias</p>
+        <div class="header-gradient mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+                📚 Gestão de Disciplinas
+            </h1>
+            <p class="text-white/90 text-lg">Organize e acompanhe o progresso das suas matérias</p>
         </div>
 
         <!-- Estatísticas -->
-        <div class="stats-grid">
-            <div class="stat-card green">
-                <h3 style="color: var(--accent-green); margin-bottom: 8px;">Total de Disciplinas</h3>
-                <p style="font-size: 2rem; font-weight: 700; color: var(--foreground); margin: 0;" id="totalDisciplines">0</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+            <div class="card card-hover border-l-4 border-l-success">
+                <h3 class="text-sm font-medium text-success mb-2">Total de Disciplinas</h3>
+                <p class="text-3xl font-bold text-foreground" id="totalDisciplines">0</p>
             </div>
-            <div class="stat-card purple">
-                <h3 style="color: var(--accent-purple); margin-bottom: 8px;">Média Geral</h3>
-                <p style="font-size: 2rem; font-weight: 700; color: var(--foreground); margin: 0;" id="averageGrade">0.0</p>
+            <div class="card card-hover border-l-4 border-l-primary">
+                <h3 class="text-sm font-medium text-primary mb-2">Média Geral</h3>
+                <p class="text-3xl font-bold text-foreground" id="averageGrade">0.0</p>
             </div>
-            <div class="stat-card green">
-                <h3 style="color: var(--accent-green); margin-bottom: 8px;">Disciplinas Concluídas</h3>
-                <p style="font-size: 2rem; font-weight: 700; color: var(--foreground); margin: 0;" id="completedDisciplines">0</p>
+            <div class="card card-hover border-l-4 border-l-success">
+                <h3 class="text-sm font-medium text-success mb-2">Disciplinas Concluídas</h3>
+                <p class="text-3xl font-bold text-foreground" id="completedDisciplines">0</p>
             </div>
-            <div class="stat-card purple">
-                <h3 style="color: var(--accent-purple); margin-bottom: 8px;">Em Andamento</h3>
-                <p style="font-size: 2rem; font-weight: 700; color: var(--foreground); margin: 0;" id="activeDisciplines">0</p>
+            <div class="card card-hover border-l-4 border-l-primary">
+                <h3 class="text-sm font-medium text-primary mb-2">Em Andamento</h3>
+                <p class="text-3xl font-bold text-foreground" id="activeDisciplines">0</p>
             </div>
         </div>
 
         <!-- Ações -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-            <h2 style="color: var(--foreground);">Suas Disciplinas</h2>
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-semibold text-foreground">Suas Disciplinas</h2>
             <button class="btn btn-primary" onclick="openAddModal()">
                 ➕ Adicionar Disciplina
             </button>
@@ -347,18 +351,18 @@
 
         <!-- Lista de Disciplinas -->
         <div id="disciplinesContainer">
-            <div class="disciplines-grid" id="disciplinesGrid">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="disciplinesGrid">
                 <!-- Disciplinas serão carregadas aqui -->
             </div>
             
             <!-- Estado vazio -->
-            <div class="empty-state" id="emptyState" style="display: none;">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                </svg>
-                <h3>Nenhuma disciplina cadastrada</h3>
-                <p>Comece adicionando suas primeiras disciplinas para organizar seus estudos.</p>
-                <button class="btn btn-primary" onclick="openAddModal()" style="margin-top: 16px;">
+            <div class="text-center py-12 hidden" id="emptyState">
+                <div class="w-16 h-16 mx-auto mb-4 text-muted-foreground">
+                    <div class="text-4xl">📚</div>
+                </div>
+                <h3 class="text-xl font-semibold text-foreground mb-2">Nenhuma disciplina cadastrada</h3>
+                <p class="text-muted-foreground mb-6">Comece adicionando suas primeiras disciplinas para organizar seus estudos.</p>
+                <button class="btn btn-primary" onclick="openAddModal()">
                     ➕ Adicionar Primeira Disciplina
                 </button>
             </div>
@@ -368,32 +372,37 @@
     <!-- Modal Adicionar/Editar -->
     <div id="disciplineModal" class="modal">
         <div class="modal-content">
-            <h2 id="modalTitle">Adicionar Disciplina</h2>
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Adicionar Disciplina</h2>
+                <button type="button" class="modal-close" onclick="closeModal()">
+                    ❌
+                </button>
+            </div>
             <form id="disciplineForm">
                 <div class="form-group">
-                    <label for="disciplineName">Nome da Disciplina</label>
-                    <input type="text" id="disciplineName" required>
+                    <label for="disciplineName" class="form-label">Nome da Disciplina</label>
+                    <input type="text" id="disciplineName" class="form-input" required>
                 </div>
                 <div class="form-group">
-                    <label for="disciplineCode">Código</label>
-                    <input type="text" id="disciplineCode" placeholder="Ex: MED101">
+                    <label for="disciplineCode" class="form-label">Código</label>
+                    <input type="text" id="disciplineCode" class="form-input" placeholder="Ex: MED101">
                 </div>
                 <div class="form-group">
-                    <label for="disciplineCredits">Créditos</label>
-                    <input type="number" id="disciplineCredits" min="1" max="10" value="4">
+                    <label for="disciplineCredits" class="form-label">Créditos</label>
+                    <input type="number" id="disciplineCredits" class="form-input" min="1" max="10" value="4">
                 </div>
                 <div class="form-group">
-                    <label for="disciplineColor">Cor 
-                        <span class="color-preview" id="colorPreview" style="background-color: #8A2BE2;"></span>
+                    <label for="disciplineColor" class="form-label">Cor 
+                        <span class="inline-block w-4 h-4 rounded ml-2 border border-border" id="colorPreview" style="background-color: #8A2BE2;"></span>
                     </label>
-                    <input type="color" id="disciplineColor" value="#8A2BE2">
+                    <input type="color" id="disciplineColor" class="form-input" value="#8A2BE2">
                 </div>
                 <div class="form-group">
-                    <label for="disciplineDescription">Descrição</label>
-                    <textarea id="disciplineDescription" rows="3" placeholder="Descrição opcional da disciplina"></textarea>
+                    <label for="disciplineDescription" class="form-label">Descrição</label>
+                    <textarea id="disciplineDescription" class="form-input" rows="3" placeholder="Descrição opcional da disciplina"></textarea>
                 </div>
-                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
                     <button type="submit" class="btn btn-primary">Salvar</button>
                 </div>
             </form>
@@ -403,11 +412,18 @@
     <!-- Modal Confirmação -->
     <div id="confirmModal" class="modal">
         <div class="modal-content">
-            <h2>Confirmar Exclusão</h2>
-            <p>Tem certeza que deseja excluir esta disciplina? Esta ação não pode ser desfeita.</p>
-            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
-                <button type="button" class="btn btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
-                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
+            <div class="modal-header">
+                <h2 class="modal-title">Confirmar Exclusão</h2>
+                <button type="button" class="modal-close" onclick="closeConfirmModal()">
+                    ❌
+                </button>
+            </div>
+            <div class="p-6">
+                <p class="text-muted-foreground">Tem certeza que deseja excluir esta disciplina? Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">Cancelar</button>
+                <button type="button" class="btn btn-destructive" onclick="confirmDelete()">Excluir</button>
             </div>
         </div>
     </div>
@@ -490,46 +506,46 @@
             const emptyState = document.getElementById('emptyState');
             
             if (disciplines.length === 0) {
-                container.style.display = 'none';
-                emptyState.style.display = 'block';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
                 return;
             }
             
-            container.style.display = 'grid';
-            emptyState.style.display = 'none';
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
             
             container.innerHTML = disciplines.map(discipline => `
-                <div class="discipline-card">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                        <div>
-                            <h3 style="color: var(--foreground); margin-bottom: 4px;">${discipline.name}</h3>
-                            <p style="color: var(--text-gray); font-size: 14px;">${discipline.code} • ${discipline.credits} créditos</p>
+                <div class="card card-hover">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-foreground mb-1">${discipline.name}</h3>
+                            <p class="text-sm text-muted-foreground">${discipline.code} • ${discipline.credits} créditos</p>
                         </div>
-                        <div style="width: 20px; height: 20px; border-radius: 50%; background-color: ${discipline.color};"></div>
+                        <div class="w-5 h-5 rounded-full border-2 border-white shadow-sm" style="background-color: ${discipline.color};"></div>
                     </div>
                     
-                    ${discipline.description ? `<p style="color: var(--text-gray); margin-bottom: 16px; font-size: 14px;">${discipline.description}</p>` : ''}
+                    ${discipline.description ? `<p class="text-sm text-muted-foreground mb-4">${discipline.description}</p>` : ''}
                     
-                    <div style="margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <span style="color: var(--text-gray); font-size: 14px;">Progresso</span>
-                            <span style="color: var(--foreground); font-weight: 600;">${discipline.progress}%</span>
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-muted-foreground">Progresso</span>
+                            <span class="text-sm font-semibold text-foreground">${discipline.progress}%</span>
                         </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: ${discipline.progress}%;"></div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: ${discipline.progress}%;"></div>
                         </div>
                     </div>
                     
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <span style="color: var(--text-gray); font-size: 14px;">Nota Atual</span>
-                        <span style="color: var(--foreground); font-weight: 700; font-size: 18px;">${discipline.grade.toFixed(1)}</span>
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm text-muted-foreground">Nota Atual</span>
+                        <span class="text-lg font-bold text-foreground">${discipline.grade.toFixed(1)}</span>
                     </div>
                     
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn btn-secondary" onclick="editDiscipline(${discipline.id})" style="flex: 1;">
+                    <div class="flex gap-2">
+                        <button class="btn btn-outline flex-1" onclick="editDiscipline(${discipline.id})">
                             ✏️ Editar
                         </button>
-                        <button class="btn btn-danger" onclick="deleteDiscipline(${discipline.id})">
+                        <button class="btn btn-destructive" onclick="deleteDiscipline(${discipline.id})">
                             🗑️
                         </button>
                     </div>
@@ -557,7 +573,7 @@
             document.getElementById('disciplineForm').reset();
             document.getElementById('disciplineColor').value = '#8A2BE2';
             document.getElementById('colorPreview').style.backgroundColor = '#8A2BE2';
-            document.getElementById('disciplineModal').style.display = 'block';
+            document.getElementById('disciplineModal').classList.remove('hidden');
         }
 
         // Editar disciplina
@@ -573,13 +589,13 @@
             document.getElementById('disciplineColor').value = discipline.color;
             document.getElementById('disciplineDescription').value = discipline.description;
             document.getElementById('colorPreview').style.backgroundColor = discipline.color;
-            document.getElementById('disciplineModal').style.display = 'block';
+            document.getElementById('disciplineModal').classList.remove('hidden');
         }
 
         // Excluir disciplina
         function deleteDiscipline(id) {
             deletingId = id;
-            document.getElementById('confirmModal').style.display = 'block';
+            document.getElementById('confirmModal').classList.remove('hidden');
         }
 
         // Confirmar exclusão
@@ -608,11 +624,11 @@
 
         // Fechar modais
         function closeModal() {
-            document.getElementById('disciplineModal').style.display = 'none';
+            document.getElementById('disciplineModal').classList.add('hidden');
         }
 
         function closeConfirmModal() {
-            document.getElementById('confirmModal').style.display = 'none';
+            document.getElementById('confirmModal').classList.add('hidden');
             deletingId = null;
         }
 

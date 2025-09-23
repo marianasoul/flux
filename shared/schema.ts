@@ -7,10 +7,28 @@ import { z } from "zod";
 export const taskStatusEnum = pgEnum('task_status', ['Pendente', 'Em Andamento', 'Concluído']);
 export const classTypeEnum = pgEnum('class_type', ['Aula Expositiva', 'Laboratório', 'SBE', 'TBL']);
 export const dayOfWeekEnum = pgEnum('day_of_week', ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']);
+export const userRoleEnum = pgEnum('user_role', ['student', 'admin']);
+
+// Users table
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  phone: text("phone"),
+  currentSemester: integer("current_semester").default(1),
+  course: text("course").default('Medicina'),
+  university: text("university"),
+  bio: text("bio"),
+  role: userRoleEnum("role").notNull().default('student'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 // Subjects table
 export const subjects = pgTable("subjects", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   name: text("name").notNull(),
   code: text("code"),
   color: text("color").notNull().default('#2563EB'),
@@ -33,6 +51,7 @@ export const classes = pgTable("classes", {
 // Tasks table (dynamic study tasks)
 export const tasks = pgTable("tasks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   title: text("title").notNull(),
   description: text("description"),
   subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: 'cascade' }),
@@ -46,6 +65,7 @@ export const tasks = pgTable("tasks", {
 // Grades table
 export const grades = pgTable("grades", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: 'cascade' }),
   examName: text("exam_name").notNull(),
   score: decimal("score", { precision: 4, scale: 2 }).notNull(),
@@ -68,6 +88,12 @@ export const studyPlans = pgTable("study_plans", {
 });
 
 // Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertSubjectSchema = createInsertSchema(subjects).omit({
   id: true,
   createdAt: true,
@@ -95,13 +121,15 @@ export const insertStudyPlanSchema = createInsertSchema(studyPlans).omit({
   updatedAt: true,
 });
 
-// Types
+// Type exports
+export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertSubject = z.infer<typeof insertSubjectSchema>;
 export type InsertClass = z.infer<typeof insertClassSchema>;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type InsertGrade = z.infer<typeof insertGradeSchema>;
 export type InsertStudyPlan = z.infer<typeof insertStudyPlanSchema>;
 
+export type User = typeof users.$inferSelect;
 export type Subject = typeof subjects.$inferSelect;
 export type Class = typeof classes.$inferSelect;
 export type Task = typeof tasks.$inferSelect;

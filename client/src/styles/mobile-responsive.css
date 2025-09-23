@@ -1,0 +1,199 @@
+/* ===== MOBILE RESPONSIVENESS IMPROVEMENTS ===== */
+
+/* Base mobile optimizations */
+@media (max-width: 640px) {
+  /* Prevent horizontal scroll */
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* Improve touch targets */
+  button, 
+  [role="button"], 
+  input, 
+  select, 
+  textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Better text sizing for mobile */
+  .text-xs { font-size: 0.75rem; }
+  .text-sm { font-size: 0.875rem; }
+  .text-base { font-size: 1rem; }
+  .text-lg { font-size: 1.125rem; }
+  .text-xl { font-size: 1.25rem; }
+  .text-2xl { font-size: 1.5rem; }
+  .text-3xl { font-size: 1.875rem; }
+
+  /* Modal improvements */
+  [role="dialog"] {
+    margin: 8px !important;
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    max-height: calc(100vh - 16px) !important;
+  }
+
+  /* Form improvements */
+  .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  /* Button improvements */
+  .btn-clean,
+  .button {
+    padding: 12px 16px !important;
+    font-size: 16px !important;
+    min-height: 48px !important;
+  }
+
+  /* Card improvements */
+  .card-clean {
+    padding: 1rem !important;
+    margin-bottom: 1rem;
+  }
+
+  /* Grid improvements */
+  .grid {
+    gap: 1rem !important;
+  }
+
+  /* Table improvements */
+  table {
+    font-size: 0.875rem;
+  }
+
+  th, td {
+    padding: 0.5rem !important;
+  }
+
+  /* Navigation improvements */
+  .nav-item {
+    padding: 0.75rem 1rem !important;
+    font-size: 1rem !important;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Adjust grid layouts for tablet */
+  .grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Modal sizing for tablet */
+  [role="dialog"] {
+    max-width: 90vw !important;
+    margin: 2rem auto !important;
+  }
+
+  /* Better spacing for tablet */
+  .p-4.sm\\:p-6 {
+    padding: 1.5rem !important;
+  }
+}
+
+/* Landscape phone optimizations */
+@media (max-width: 896px) and (orientation: landscape) {
+  /* Reduce vertical spacing in landscape */
+  .space-y-6 > * + * {
+    margin-top: 1rem !important;
+  }
+
+  .space-y-8 > * + * {
+    margin-top: 1.5rem !important;
+  }
+
+  /* Adjust modal height for landscape */
+  [role="dialog"] {
+    max-height: 90vh !important;
+    overflow-y: auto;
+  }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* Ensure crisp borders and shadows */
+  .card-clean,
+  .btn-clean {
+    border: 0.5px solid rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Focus improvements for mobile */
+@media (max-width: 640px) {
+  /* Larger focus indicators for touch */
+  button:focus,
+  [role="button"]:focus,
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 3px solid #66B2FF;
+    outline-offset: 2px;
+  }
+
+  /* Remove hover states on touch devices */
+  @media (hover: none) {
+    .hover\\:bg-aulas-dark:hover {
+      background-color: var(--color-aulas) !important;
+    }
+    
+    .hover\\:bg-tarefas-dark:hover {
+      background-color: var(--color-tarefas) !important;
+    }
+    
+    .hover\\:shadow-md:hover {
+      box-shadow: var(--shadow-sm) !important;
+    }
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support for mobile */
+@media (prefers-color-scheme: dark) and (max-width: 640px) {
+  .bg-white {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+  }
+  
+  .text-neutral-900 {
+    color: #ffffff !important;
+  }
+  
+  .text-neutral-600 {
+    color: #a0a0a0 !important;
+  }
+  
+  .border-neutral-200 {
+    border-color: #404040 !important;
+  }
+}
+
+/* Print styles for mobile */
+@media print {
+  .lg\\:hidden,
+  .sm\\:hidden,
+  button,
+  [role="button"] {
+    display: none !important;
+  }
+  
+  .card-clean {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

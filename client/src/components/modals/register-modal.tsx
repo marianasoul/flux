@@ -55,7 +55,7 @@ export default function RegisterModal({ isOpen, onClose, onLogin }: RegisterModa
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md w-full mx-4" data-testid="modal-register">
+      <DialogContent className="max-w-md w-full mx-4 bg-white" data-testid="modal-register">
         <DialogHeader>
           <DialogTitle>Cadastro de Usuário</DialogTitle>
         </DialogHeader>
@@ -89,9 +89,9 @@ export default function RegisterModal({ isOpen, onClose, onLogin }: RegisterModa
             )}
           </div>
           {error && <p className="text-sm text-destructive mt-2">{error}</p>}
-          <div className="flex space-x-3 pt-4">
-            <Button type="button" variant="outline" onClick={handleClose} className="flex-1">Cancelar</Button>
-            <Button type="submit" className="flex-1">Cadastrar</Button>
+          <div className="flex flex-col sm:flex-row sm:space-x-3 space-y-3 sm:space-y-0 pt-4">
+            <Button type="button" variant="outline" onClick={handleClose} className="flex-1 w-full">Cancelar</Button>
+            <Button type="submit" className="flex-1 w-full">Cadastrar</Button>
           </div>
           <div className="pt-2 text-center">
             <Button type="button" variant="ghost" onClick={onLogin}>Já tem conta? Entrar</Button>

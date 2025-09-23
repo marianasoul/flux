@@ -1,18 +1,25 @@
 import * as React from "react"
-
 import type {
   ToastActionElement,
   ToastProps,
 } from "@/components/ui/toast"
 
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+// Configurações melhoradas
+const TOAST_LIMIT = 5 // Aumentado para permitir múltiplos toasts
+const TOAST_REMOVE_DELAY = 5000 // Reduzido para 5 segundos
+
+// Tipos de toast expandidos
+type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | 'loading'
 
 type ToasterToast = ToastProps & {
   id: string
   title?: React.ReactNode
   description?: React.ReactNode
   action?: ToastActionElement
+  type?: ToastType
+  duration?: number
+  persistent?: boolean
+  showIcon?: boolean
 }
 
 const actionTypes = {
@@ -55,18 +62,19 @@ interface State {
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
 
-const addToRemoveQueue = (toastId: string) => {
+const addToRemoveQueue = (toastId: string, duration?: number) => {
   if (toastTimeouts.has(toastId)) {
     return
   }
 
+  const delay = duration || TOAST_REMOVE_DELAY
   const timeout = setTimeout(() => {
     toastTimeouts.delete(toastId)
     dispatch({
       type: "REMOVE_TOAST",
       toastId: toastId,
     })
-  }, TOAST_REMOVE_DELAY)
+  }, delay)
 
   toastTimeouts.set(toastId, timeout)
 }
@@ -90,13 +98,11 @@ export const reducer = (state: State, action: Action): State => {
     case "DISMISS_TOAST": {
       const { toastId } = action
 
-      // ! Side effects ! - This could be extracted into a dismissToast() action,
-      // but I'll keep it here for simplicity
       if (toastId) {
-        addToRemoveQueue(toastId)
+        addToRemoveQueue(toastId, 300) // Remoção rápida após dismiss
       } else {
         state.toasts.forEach((toast) => {
-          addToRemoveQueue(toast.id)
+          addToRemoveQueue(toast.id, 300)
         })
       }
 
@@ -139,7 +145,8 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
-function toast({ ...props }: Toast) {
+// Função toast melhorada com helpers
+function toast({ duration, persistent, type = 'default', showIcon = true, ...props }: Toast) {
   const id = genId()
 
   const update = (props: ToasterToast) =>
@@ -154,6 +161,10 @@ function toast({ ...props }: Toast) {
     toast: {
       ...props,
       id,
+      type,
+      duration,
+      persistent,
+      showIcon,
       open: true,
       onOpenChange: (open) => {
         if (!open) dismiss()
@@ -161,12 +172,24 @@ function toast({ ...props }: Toast) {
     },
   })
 
+  // Auto-dismiss apenas se não for persistente
+  if (!persistent) {
+    addToRemoveQueue(id, duration)
+  }
+
   return {
     id: id,
     dismiss,
     update,
   }
 }
+
+// Helpers para diferentes tipos de toast
+toast.success = (props: Omit<Toast, 'type'>) => toast({ ...props, type: 'success' })
+toast.error = (props: Omit<Toast, 'type'>) => toast({ ...props, type: 'error', persistent: true })
+toast.warning = (props: Omit<Toast, 'type'>) => toast({ ...props, type: 'warning' })
+toast.info = (props: Omit<Toast, 'type'>) => toast({ ...props, type: 'info' })
+toast.loading = (props: Omit<Toast, 'type'>) => toast({ ...props, type: 'loading', persistent: true })
 
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)
@@ -189,3 +212,4 @@ function useToast() {
 }
 
 export { useToast, toast }
+export type { ToastType, ToasterToast }
