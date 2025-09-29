@@ -1,17 +1,20 @@
 import express from "express";
 import type { Express, Request, Response } from "express";
 import { createServer, Server } from "http";
-import { storage } from "./storage.ts";
+import { SupabaseStorage } from "./supabase-storage.ts";
 import { insertUserSchema, insertSubjectSchema, insertClassSchema, insertTaskSchema, insertGradeSchema } from "../shared/schema.ts";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+// Inicializar storage do Supabase
+const storage = new SupabaseStorage();
+
 export async function registerRoutes(app: Express): Promise<Server> {
   const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key';
 
   // Middleware de autenticação
-  const authenticateToken = (req: any, res: Response, next: any) => {
+  const authenticateToken = (req: Request, res: Response, next: express.NextFunction) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
@@ -23,13 +26,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (err) {
         return res.status(403).json({ error: 'Token inválido' });
       }
-      req.user = user;
+      (req as any).user = user;
       next();
     });
   };
 
   // Cadastro de usuário
-  app.post("/api/register", async (req, res) => {
+  app.post("/api/register", async (req: Request, res: Response) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       
@@ -62,7 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Login de usuário
-  app.post("/api/login", async (req, res) => {
+  app.post("/api/login", async (req: Request, res: Response) => {
     try {
       const { email, password } = req.body;
       
@@ -146,7 +149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   // Subjects routes
-  app.get("/api/subjects", async (req, res) => {
+  app.get("/api/subjects", async (req: Request, res: Response) => {
     try {
       const subjects = await storage.getSubjects();
       res.json(subjects);
@@ -156,7 +159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/stats", async (req, res) => {
+  app.get("/api/subjects/stats", async (req: Request, res: Response) => {
     try {
       const subjectsWithStats = await storage.getSubjectsWithStats();
       res.json(subjectsWithStats);
@@ -165,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:id", async (req, res) => {
+  app.get("/api/subjects/:id", async (req: Request, res: Response) => {
     try {
       const subject = await storage.getSubject(req.params.id);
       if (!subject) {
@@ -177,7 +180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subjects", async (req, res) => {
+  app.post("/api/subjects", async (req: Request, res: Response) => {
     try {
       const validatedData = insertSubjectSchema.parse(req.body);
       const subject = await storage.createSubject(validatedData);
@@ -190,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/subjects/:id", async (req, res) => {
+  app.put("/api/subjects/:id", async (req: Request, res: Response) => {
     try {
       const validatedData = insertSubjectSchema.partial().parse(req.body);
       const subject = await storage.updateSubject(req.params.id, validatedData);
@@ -206,7 +209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/subjects/:id", async (req, res) => {
+  app.delete("/api/subjects/:id", async (req: Request, res: Response) => {
     try {
       const deleted = await storage.deleteSubject(req.params.id);
       if (!deleted) {
@@ -219,7 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Classes routes
-  app.get("/api/classes", async (req, res) => {
+  app.get("/api/classes", async (req: Request, res: Response) => {
     try {
       const classes = await storage.getClasses();
       res.json(classes);
@@ -228,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/classes/:id", async (req, res) => {
+  app.get("/api/classes/:id", async (req: Request, res: Response) => {
     try {
       const classItem = await storage.getClass(req.params.id);
       if (!classItem) {
@@ -240,7 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/classes", async (req, res) => {
+  app.post("/api/classes", async (req: Request, res: Response) => {
     try {
       const validatedData = insertClassSchema.parse(req.body);
       const classItem = await storage.createClass(validatedData);
@@ -253,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/classes/:id", async (req, res) => {
+  app.put("/api/classes/:id", async (req: Request, res: Response) => {
     try {
       const validatedData = insertClassSchema.partial().parse(req.body);
       const classItem = await storage.updateClass(req.params.id, validatedData);
@@ -269,7 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/classes/:id", async (req, res) => {
+  app.delete("/api/classes/:id", async (req: Request, res: Response) => {
     try {
       const deleted = await storage.deleteClass(req.params.id);
       if (!deleted) {
@@ -282,7 +285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Tasks routes
-  app.get("/api/tasks", async (req, res) => {
+  app.get("/api/tasks", async (req: Request, res: Response) => {
     try {
       const { status } = req.query;
       let tasks;
@@ -299,7 +302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/tasks/urgent", async (req, res) => {
+  app.get("/api/tasks/urgent", async (req: Request, res: Response) => {
     try {
       const urgentTasks = await storage.getUrgentTasks();
       res.json(urgentTasks);
@@ -308,7 +311,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/tasks/:id", async (req, res) => {
+  app.get("/api/tasks/:id", async (req: Request, res: Response) => {
     try {
       const task = await storage.getTask(req.params.id);
       if (!task) {
@@ -320,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/tasks", async (req, res) => {
+  app.post("/api/tasks", async (req: Request, res: Response) => {
     try {
       const validatedData = insertTaskSchema.parse(req.body);
       const task = await storage.createTask(validatedData);
@@ -333,7 +336,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/tasks/:id", async (req, res) => {
+  app.put("/api/tasks/:id", async (req: Request, res: Response) => {
     try {
       const validatedData = insertTaskSchema.partial().parse(req.body);
       const task = await storage.updateTask(req.params.id, validatedData);
@@ -349,7 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/tasks/:id", async (req, res) => {
+  app.delete("/api/tasks/:id", async (req: Request, res: Response) => {
     try {
       const deleted = await storage.deleteTask(req.params.id);
       if (!deleted) {
@@ -362,7 +365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Grades routes
-  app.get("/api/grades", async (req, res) => {
+  app.get("/api/grades", async (req: Request, res: Response) => {
     try {
       const grades = await storage.getGrades();
       res.json(grades);
@@ -371,7 +374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/grades/recent", async (req, res) => {
+  app.get("/api/grades/recent", async (req: Request, res: Response) => {
     try {
       const limit = parseInt(req.query.limit as string) || 10;
       const recentGrades = await storage.getRecentGrades(limit);
@@ -381,7 +384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/grades/average/overall", async (req, res) => {
+  app.get("/api/grades/average/overall", async (req: Request, res: Response) => {
     try {
       const average = await storage.calculateOverallAverage();
       res.json({ average });
@@ -390,7 +393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/grades/average/:subjectId", async (req, res) => {
+  app.get("/api/grades/average/:subjectId", async (req: Request, res: Response) => {
     try {
       const average = await storage.calculateSubjectAverage(req.params.subjectId);
       res.json({ average });
@@ -399,7 +402,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/grades/:id", async (req, res) => {
+  app.get("/api/grades/:id", async (req: Request, res: Response) => {
     try {
       const grade = await storage.getGrade(req.params.id);
       if (!grade) {
@@ -411,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/grades", async (req, res) => {
+  app.post("/api/grades", async (req: Request, res: Response) => {
     try {
       const validatedData = insertGradeSchema.parse(req.body);
       const grade = await storage.createGrade(validatedData);
@@ -424,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/grades/:id", async (req, res) => {
+  app.put("/api/grades/:id", async (req: Request, res: Response) => {
     try {
       const validatedData = insertGradeSchema.partial().parse(req.body);
       const grade = await storage.updateGrade(req.params.id, validatedData);
@@ -440,7 +443,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/grades/:id", async (req, res) => {
+  app.delete("/api/grades/:id", async (req: Request, res: Response) => {
     try {
       const deleted = await storage.deleteGrade(req.params.id);
       if (!deleted) {
@@ -453,7 +456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Study Plans endpoints
-  app.get('/api/study-plans', async (req, res) => {
+  app.get('/api/study-plans', async (req: Request, res: Response) => {
     try {
       const studyPlans = await storage.getStudyPlans();
       res.json(studyPlans);
@@ -463,7 +466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/study-plans/:classId', async (req, res) => {
+  app.post('/api/study-plans/:classId', async (req: Request, res: Response) => {
     try {
       const { classId } = req.params;
       const studyPlan = await storage.createOrUpdateStudyPlan(classId, req.body);
@@ -475,7 +478,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard stats
-  app.get("/api/dashboard/stats", async (req, res) => {
+  app.get("/api/dashboard/stats", async (req: Request, res: Response) => {
     try {
       const pendingTasks = await storage.getTasksByStatus('Pendente');
       const inProgressTasks = await storage.getTasksByStatus('Em Andamento');

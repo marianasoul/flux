@@ -2,14 +2,14 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { connectDB } from './config/database.js';
+import { testSupabaseConnection } from './config/supabase.js';
 import { registerRoutes } from './server/routes.ts';
 
 // Configurar dotenv
 dotenv.config();
 
-// Conectar ao banco de dados
-connectDB();
+// Testar conexão com Supabase
+testSupabaseConnection();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

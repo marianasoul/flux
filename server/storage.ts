@@ -66,9 +66,28 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleData() {
+    // Create sample user first
+    const sampleUser: User = {
+      id: randomUUID(),
+      name: "João Silva",
+      email: "joao.silva@medstudios.com",
+      password: "$2a$10$hashedpassword", // This would be a real hashed password
+      phone: "(11) 99999-9999",
+      currentSemester: 6,
+      course: "Medicina",
+      university: "Universidade Federal",
+      bio: "Estudante de medicina apaixonado por anatomia e fisiologia",
+      role: "student",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    this.users.set(sampleUser.id, sampleUser);
+
     // Create sample subjects
     const anatomia: Subject = {
       id: randomUUID(),
+      userId: sampleUser.id,
       name: "Anatomia",
       code: "ANA001",
       color: "#2563EB",
@@ -78,6 +97,7 @@ export class MemStorage implements IStorage {
 
     const fisiologia: Subject = {
       id: randomUUID(),
+      userId: sampleUser.id,
       name: "Fisiologia",
       code: "FIS001",
       color: "#059669",
@@ -87,6 +107,7 @@ export class MemStorage implements IStorage {
 
     const patologia: Subject = {
       id: randomUUID(),
+      userId: sampleUser.id,
       name: "Patologia",
       code: "PAT001",
       color: "#F59E0B",
@@ -96,6 +117,7 @@ export class MemStorage implements IStorage {
 
     const farmacologia: Subject = {
       id: randomUUID(),
+      userId: sampleUser.id,
       name: "Farmacologia",
       code: "FAR001",
       color: "#DC2626",
@@ -178,6 +200,7 @@ export class MemStorage implements IStorage {
     const tasks: Task[] = [
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         title: "Revisar Sistema Cardiovascular",
         description: "Estudar anatomia e fisiologia do coração e vasos sanguíneos",
         subjectId: anatomia.id,
@@ -189,6 +212,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         title: "Relatório de Laboratório - Histologia",
         description: "Completar relatório sobre observações microscópicas",
         subjectId: anatomia.id,
@@ -200,6 +224,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         title: "Estudar Farmacocinética",
         description: "Revisar absorção, distribuição, metabolismo e excreção de fármacos",
         subjectId: farmacologia.id,
@@ -211,6 +236,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         title: "Preparar Apresentação TBL",
         description: "Preparar caso clínico para discussão em equipe",
         subjectId: fisiologia.id,
@@ -228,6 +254,7 @@ export class MemStorage implements IStorage {
     const grades: Grade[] = [
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         subjectId: anatomia.id,
         examName: "Prova P1 - Anatomia Geral",
         score: "8.5",
@@ -238,6 +265,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         subjectId: fisiologia.id,
         examName: "Trabalho - Sistema Respiratório",
         score: "9.2",
@@ -248,6 +276,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         subjectId: farmacologia.id,
         examName: "Quiz - Farmacologia Básica",
         score: "7.8",
@@ -258,6 +287,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: randomUUID(),
+        userId: sampleUser.id,
         subjectId: patologia.id,
         examName: "Seminário - Inflamação",
         score: "9.5",

@@ -38,7 +38,7 @@ app.use(express.urlencoded({ extended: false }));
 
   // Servir páginas HTML diretamente do servidor
   // Página inicial/login
-  app.get('/', (req, res) => {
+  app.get('/', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -170,7 +170,7 @@ app.use(express.urlencoded({ extended: false }));
   });
   
   // Página de dashboard
-  app.get('/dashboard', (req, res) => {
+  app.get('/dashboard', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -623,7 +623,7 @@ app.use(express.urlencoded({ extended: false }));
   });
 
   // Página de disciplinas
-  app.get('/disciplinas', (req, res) => {
+  app.get('/disciplinas', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -1334,7 +1334,7 @@ app.use(express.urlencoded({ extended: false }));
   });
   
   // Página de aulas
-  app.get('/aulas', (req, res) => {
+  app.get('/aulas', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -2181,7 +2181,7 @@ app.use(express.urlencoded({ extended: false }));
   });
   
   // Página de tarefas
-  app.get('/tarefas', (req, res) => {
+  app.get('/tarefas', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -3119,7 +3119,7 @@ app.use(express.urlencoded({ extended: false }));
   });
   
   // Página de notas
-  app.get('/notas', (req, res) => {
+  app.get('/notas', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
