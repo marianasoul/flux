@@ -198,6 +198,19 @@ export class SupabaseStorage {
     return !error;
   }
 
+  async getClassesBySubject(subjectId) {
+    const { data, error } = await supabase
+      .from('classes')
+      .select(`
+        *,
+        subject:subjects(*)
+      `)
+      .eq('subject_id', subjectId);
+    
+    if (error) throw error;
+    return data || [];
+  }
+
   // ===== TASKS =====
   async getTasks() {
     const { data, error } = await supabase
@@ -266,6 +279,19 @@ export class SupabaseStorage {
     return !error;
   }
 
+  async getTasksBySubject(subjectId) {
+    const { data, error } = await supabase
+      .from('tasks')
+      .select(`
+        *,
+        subject:subjects(*)
+      `)
+      .eq('subject_id', subjectId);
+    
+    if (error) throw error;
+    return data || [];
+  }
+
   // ===== GRADES =====
   async getGrades() {
     const { data, error } = await supabase
@@ -331,6 +357,32 @@ export class SupabaseStorage {
     return !error;
   }
 
+  async getGradesBySubject(subjectId) {
+    const { data, error } = await supabase
+      .from('grades')
+      .select(`
+        *,
+        subject:subjects(*)
+      `)
+      .eq('subject_id', subjectId);
+    
+    if (error) throw error;
+    return data || [];
+  }
+
+  async calculateSubjectAverage(subjectId) {
+    const { data, error } = await supabase
+      .from('grades')
+      .select('value')
+      .eq('subject_id', subjectId);
+
+    if (error) throw error;
+    if (!data || data.length === 0) return null;
+
+    const sum = data.reduce((acc, grade) => acc + grade.value, 0);
+    return sum / data.length;
+  }
+
   // ===== STUDY PLANS =====
   async getStudyPlans() {
     const { data, error } = await supabase
@@ -389,5 +441,52 @@ export class SupabaseStorage {
       .eq('id', id);
     
     return !error;
+  }
+
+  async getStudyPlan(classId) {
+    const { data, error } = await supabase
+      .from('study_plans')
+      .select('*')
+      .eq('class_id', classId)
+      .single();
+    
+    if (error && error.code !== 'PGRST116') throw error;
+    return data || undefined;
+  }
+
+  async createOrUpdateStudyPlan(classId, planData) {
+    // Verifica se já existe um plano para esta aula
+    const existingPlan = await this.getStudyPlan(classId);
+    
+    if (existingPlan) {
+      // Atualiza o plano existente
+      const { data, error } = await supabase
+        .from('study_plans')
+        .update({ ...planData, updated_at: new Date() })
+        .eq('class_id', classId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } else {
+      // Cria um novo plano
+      const plan = {
+        id: randomUUID(),
+        class_id: classId,
+        ...planData,
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      const { data, error } = await supabase
+        .from('study_plans')
+        .insert(plan)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    }
   }
 }
