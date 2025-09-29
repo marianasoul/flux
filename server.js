@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { testSupabaseConnection } from './config/supabase.js';
-import { registerRoutes } from './server/routes.ts';
+import { registerRoutes } from "./server/routes.js";
 
 // Configurar dotenv
 dotenv.config();
