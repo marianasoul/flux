@@ -340,23 +340,23 @@ export default function Tarefas() {
                               size="sm" 
                               variant="outline" 
                               onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}
-                              className="h-9 px-4 border-2 border-blue-200 text-blue-700 hover:border-blue-300 hover:bg-blue-50 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                              className="h-8 px-3 border border-neutral-300 text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
                             >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                               </svg>
-                              Editar
+                              <span className="text-xs">Editar</span>
                             </Button>
                             <Button 
                               size="sm" 
                               variant="outline" 
                               onClick={() => { setSelectedTask(task); setIsModalOpen(true); }}
-                              className="h-9 px-4 border-2 border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                              className="h-8 px-3 border border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
                             >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                               </svg>
-                              Remover
+                              <span className="text-xs">Remover</span>
                             </Button>
                           </div>
                         </div>

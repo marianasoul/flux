@@ -69,6 +69,20 @@ CREATE TABLE IF NOT EXISTS grades (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Tabela de professores
+CREATE TABLE IF NOT EXISTS professors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  email TEXT,
+  phone TEXT,
+  department TEXT NOT NULL,
+  specialization TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- Tabela de planos de estudo
 CREATE TABLE IF NOT EXISTS study_plans (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -88,6 +102,7 @@ CREATE INDEX IF NOT EXISTS idx_subjects_user_id ON subjects(user_id);
 CREATE INDEX IF NOT EXISTS idx_classes_subject_id ON classes(subject_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_subject_id ON tasks(subject_id);
 CREATE INDEX IF NOT EXISTS idx_grades_subject_id ON grades(subject_id);
+CREATE INDEX IF NOT EXISTS idx_professors_user_id ON professors(user_id);
 CREATE INDEX IF NOT EXISTS idx_study_plans_class_id ON study_plans(class_id);
 
 -- Políticas de segurança RLS (Row Level Security)
@@ -96,6 +111,7 @@ ALTER TABLE subjects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE classes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE grades ENABLE ROW LEVEL SECURITY;
+ALTER TABLE professors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE study_plans ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para usuários (cada usuário só vê seus próprios dados)
@@ -112,6 +128,7 @@ CREATE POLICY "Users can view own tasks" ON tasks FOR ALL USING (
 CREATE POLICY "Users can view own grades" ON grades FOR ALL USING (
   EXISTS (SELECT 1 FROM subjects WHERE subjects.id = grades.subject_id AND subjects.user_id::text = auth.uid()::text)
 );
+CREATE POLICY "Users can view own professors" ON professors FOR ALL USING (auth.uid()::text = user_id::text);
 CREATE POLICY "Users can view own study plans" ON study_plans FOR ALL USING (
   EXISTS (
     SELECT 1 FROM classes 
@@ -131,6 +148,7 @@ $$ language 'plpgsql';
 
 -- Triggers para atualizar updated_at
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_professors_updated_at BEFORE UPDATE ON professors FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_study_plans_updated_at BEFORE UPDATE ON study_plans FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- Inserir dados de exemplo (opcional)

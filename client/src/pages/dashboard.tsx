@@ -213,61 +213,61 @@ export default function Dashboard() {
 
         {/* Stats Cards - Design Clean */}
         {stats && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
             {/* Disciplinas */}
-            <div className="card-clean p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2 sm:p-3 bg-aulas-light rounded-lg">
-                  <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-aulas" />
+            <div className="card-clean p-3 lg:p-4">
+              <div className="flex items-center justify-between">
+                <div className="p-2 bg-aulas-light rounded-lg">
+                  <BookOpen className="h-4 w-4 lg:h-5 lg:w-5 text-aulas" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl sm:text-3xl font-bold text-neutral-900">{stats.totalSubjects}</p>
-                  <p className="text-sm text-neutral-600">Disciplinas</p>
+                  <p className="text-lg lg:text-2xl font-bold text-neutral-900">{stats.totalSubjects}</p>
+                  <p className="text-xs lg:text-sm text-neutral-600">Disciplinas</p>
                 </div>
               </div>
             </div>
 
             {/* Tarefas */}
-            <div className="card-clean p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2 sm:p-3 bg-tarefas-light rounded-lg">
-                  <CheckSquare className="h-5 w-5 sm:h-6 sm:w-6 text-tarefas" />
+            <div className="card-clean p-3 lg:p-4">
+              <div className="flex items-center justify-between">
+                <div className="p-2 bg-tarefas-light rounded-lg">
+                  <CheckSquare className="h-4 w-4 lg:h-5 lg:w-5 text-tarefas" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl sm:text-3xl font-bold text-neutral-900">
+                  <p className="text-lg lg:text-2xl font-bold text-neutral-900">
                     {stats.completedTasks}/{stats.totalTasks}
                   </p>
-                  <p className="text-sm text-neutral-600">Tarefas</p>
+                  <p className="text-xs lg:text-sm text-neutral-600">Tarefas</p>
                 </div>
               </div>
             </div>
 
             {/* Aulas */}
-            <div className="card-clean p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2 sm:p-3 bg-aulas-light rounded-lg">
-                  <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-aulas" />
+            <div className="card-clean p-3 lg:p-4">
+              <div className="flex items-center justify-between">
+                <div className="p-2 bg-aulas-light rounded-lg">
+                  <Calendar className="h-4 w-4 lg:h-5 lg:w-5 text-aulas" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl sm:text-3xl font-bold text-neutral-900">
+                  <p className="text-lg lg:text-2xl font-bold text-neutral-900">
                     {stats.attendedLessons}/{stats.totalLessons}
                   </p>
-                  <p className="text-sm text-neutral-600">Aulas</p>
+                  <p className="text-xs lg:text-sm text-neutral-600">Aulas</p>
                 </div>
               </div>
             </div>
 
             {/* Média Geral */}
-            <div className="card-clean p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="p-2 sm:p-3 bg-sucesso-light rounded-lg">
-                  <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-sucesso" />
+            <div className="card-clean p-3 lg:p-4">
+              <div className="flex items-center justify-between">
+                <div className="p-2 bg-sucesso-light rounded-lg">
+                  <TrendingUp className="h-4 w-4 lg:h-5 lg:w-5 text-sucesso" />
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl sm:text-3xl font-bold text-neutral-900">
+                  <div className="text-lg lg:text-2xl font-bold text-neutral-900">
                     {stats.averageGrade ? stats.averageGrade.toFixed(1) : '--'}
                   </div>
-                  <p className="text-sm text-neutral-600">Média Geral</p>
+                  <p className="text-xs lg:text-sm text-neutral-600">Média Geral</p>
                 </div>
               </div>
             </div>
@@ -275,26 +275,26 @@ export default function Dashboard() {
         )}
 
         {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
           {/* Tarefas Pendentes */}
           <div className="card-clean">
-            <div className="p-4 sm:p-6 border-b border-neutral-200">
+            <div className="p-3 lg:p-4 border-b border-neutral-200">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-tarefas-light rounded-lg">
-                    <CheckSquare className="h-5 w-5 text-tarefas" />
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 bg-tarefas-light rounded-lg">
+                    <CheckSquare className="h-4 w-4 text-tarefas" />
                   </div>
-                  <h3 className="text-lg font-semibold text-neutral-900">Tarefas Pendentes</h3>
+                  <h3 className="text-base lg:text-lg font-semibold text-neutral-900">Tarefas Pendentes</h3>
                 </div>
                 <Link href="/tarefas">
-                  <button className="btn-clean text-sm">
+                  <button className="btn-clean text-xs lg:text-sm">
                     Ver todas
-                    <ChevronRight className="h-4 w-4 ml-1" />
+                    <ChevronRight className="h-3 w-3 lg:h-4 lg:w-4 ml-1" />
                   </button>
                 </Link>
               </div>
             </div>
-            <div className="p-4 sm:p-6">
+            <div className="p-3 lg:p-4">
               {tasksLoading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, index) => (
@@ -360,23 +360,23 @@ export default function Dashboard() {
 
           {/* Próximas Aulas */}
           <div className="card-clean">
-            <div className="p-6 border-b border-neutral-200">
+            <div className="p-3 lg:p-4 border-b border-neutral-200">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-aulas-light rounded-lg">
-                    <Calendar className="h-5 w-5 text-aulas" />
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 bg-aulas-light rounded-lg">
+                    <Calendar className="h-4 w-4 text-aulas" />
                   </div>
-                  <h3 className="text-lg font-semibold text-neutral-900">Próximas Aulas</h3>
+                  <h3 className="text-base lg:text-lg font-semibold text-neutral-900">Próximas Aulas</h3>
                 </div>
                 <Link href="/aulas">
-                  <button className="btn-clean text-sm">
+                  <button className="btn-clean text-xs lg:text-sm">
                     Ver todas
-                    <ChevronRight className="h-4 w-4 ml-1" />
+                    <ChevronRight className="h-3 w-3 lg:h-4 lg:w-4 ml-1" />
                   </button>
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3 lg:p-4">
               {classesLoading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, index) => (

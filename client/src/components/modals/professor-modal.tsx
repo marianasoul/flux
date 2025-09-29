@@ -6,24 +6,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { insertProfessorSchema, type InsertProfessor } from "@shared/schema";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { User, Mail, Phone, Building, GraduationCap, AlertTriangle } from "lucide-react";
 import { ConfirmDialog, useConfirmDialog } from "@/components/ui/confirm-dialog";
 
-// Schema de validação baseado no modelo MongoDB
-const professorSchema = z.object({
-  name: z.string().min(1, "Nome é obrigatório").trim(),
-  email: z.string().email("Email inválido").toLowerCase().trim(),
-  phone: z.string().optional(),
-  department: z.string().min(1, "Departamento é obrigatório").trim(),
-  specialization: z.string().optional(),
-  active: z.boolean().default(true),
-});
-
-type ProfessorFormData = z.infer<typeof professorSchema>;
+type ProfessorFormData = InsertProfessor;
 
 interface Professor extends ProfessorFormData {
   id?: string;
@@ -43,22 +33,22 @@ export default function ProfessorModal({ isOpen, onClose, professor }: Professor
   const { showConfirmDialog, ConfirmDialogComponent } = useConfirmDialog();
 
   const form = useForm<ProfessorFormData>({
-    resolver: zodResolver(professorSchema),
+    resolver: zodResolver(insertProfessorSchema),
     defaultValues: {
+      userId: "", // This will be set by the API
       name: "",
       email: "",
       phone: "",
       department: "",
       specialization: "",
-      active: true,
     },
     values: professor ? {
+      userId: professor.userId || "",
       name: professor.name || "",
       email: professor.email || "",
       phone: professor.phone || "",
       department: professor.department || "",
       specialization: professor.specialization || "",
-      active: professor.active ?? true,
     } : undefined,
   });
 

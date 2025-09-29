@@ -32,9 +32,9 @@ export const testSupabaseConnection = async () => {
   try {
     console.log('🔄 Testando conexão com Supabase...');
     
-    // Testa conexão básica
+    // Testa conexão básica usando tabela subjects
     const { data, error } = await supabase
-      .from('users')
+      .from('subjects')
       .select('count')
       .limit(1);
     

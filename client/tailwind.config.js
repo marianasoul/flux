@@ -17,7 +17,7 @@ module.exports = {
         'primary': 'hsl(var(--foreground))',
         'secondary': 'hsl(var(--foreground-secondary))',
         
-        // Cores funcionais
+        // Cores funcionais neutras
         'aulas': {
           DEFAULT: 'hsl(var(--color-aulas))',
           light: 'hsl(var(--color-aulas-light))',

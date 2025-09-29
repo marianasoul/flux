@@ -17,17 +17,17 @@ interface SubjectModalProps {
 }
 
 const subjectColors = [
-  "#2563EB", // Blue
-  "#059669", // Green
-  "#DC2626", // Red
-  "#F59E0B", // Amber
-  "#7C3AED", // Purple
-  "#DB2777", // Pink
-  "#0891B2", // Cyan
-  "#65A30D", // Lime
+  "#7BA7D9", // Azul suave
+  "#9BB59B", // Verde sage
+  "#D4A5A0", // Coral suave
+  "#C4A574", // Âmbar neutro
+  "#B8A7D9", // Lavanda suave
+  "#D9A7C7", // Rosa suave
+  "#7DBCC3", // Azul acinzentado
+  "#A8C68F", // Verde oliva suave
 ];
 
-export default function SubjectModal({ isOpen, onClose }: SubjectModalProps) {
+export default function SubjectModal({ isOpen, onClose, subject }: SubjectModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { showConfirmDialog, ConfirmDialogComponent } = useConfirmDialog();
@@ -40,12 +40,12 @@ export default function SubjectModal({ isOpen, onClose }: SubjectModalProps) {
       color: "#2563EB",
       semester: 6,
     },
-    values: {
-      name: (typeof subject?.name === 'string' ? subject.name : ""),
-      code: subject?.code || "",
-      color: subject?.color || "#2563EB",
-      semester: subject?.semester || 6,
-    }
+    values: subject ? {
+      name: subject.name || "",
+      code: subject.code || "",
+      color: subject.color || "#2563EB",
+      semester: subject.semester || 6,
+    } : undefined,
   });
 
   const createSubjectMutation = useMutation({

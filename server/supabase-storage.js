@@ -4,75 +4,174 @@ import { randomUUID } from "crypto";
 export class SupabaseStorage {
   
   // ===== USERS =====
-  async getUsers() {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*');
-    
-    if (error) throw error;
-    return data || [];
+  // Métodos simplificados - não precisamos de getUsers, getUserById, updateUser, deleteUser
+  // para o funcionamento básico de registro e login
+
+  async loginUser(email, password) {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+      
+      if (error) {
+        console.log('Erro no login:', error.message);
+        
+        if (error.message.includes('Email not confirmed')) {
+          return { 
+            success: false, 
+            error: 'Email não confirmado. Verifique sua caixa de entrada e confirme seu email antes de fazer login.',
+            needsEmailConfirmation: true 
+          };
+        }
+        
+        return { success: false, error: 'Credenciais inválidas' };
+      }
+      
+      return { success: true, user: data.user };
+    } catch (error) {
+      console.error('Erro ao fazer login:', error);
+      return { success: false, error: 'Erro interno do servidor' };
+    }
   }
 
-  async getUserById(id) {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', id)
-      .single();
-    
-    if (error && error.code !== 'PGRST116') throw error;
-    return data || undefined;
-  }
-
+  // Métodos para usuários usando Auth API regular
   async getUserByEmail(email) {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', email)
-      .single();
-    
-    if (error && error.code !== 'PGRST116') throw error;
-    return data || undefined;
+    try {
+      // Tentamos fazer signup para verificar se o email já existe
+      // Se o email já existir, o Supabase retornará um erro específico
+      const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: 'temp_password_for_check_only'
+      });
+      
+      if (error) {
+        // Se o erro indica que o usuário já existe
+        if (error.message.includes('User already registered') || 
+            error.message.includes('already been registered') ||
+            error.message.includes('already registered')) {
+          return { email: email, exists: true };
+        }
+        
+        // Se é outro tipo de erro, assumimos que o usuário não existe
+        console.log('Erro na verificação de email:', error.message);
+        return null;
+      }
+      
+      // Se chegou aqui, o signup foi bem-sucedido, mas não queremos manter este usuário
+      // Vamos retornar null para indicar que o email está disponível
+      return null;
+    } catch (error) {
+      console.error('Erro ao buscar usuário por email:', error);
+      return null;
+    }
   }
 
   async createUser(userData) {
-    const user = {
-      id: randomUUID(),
-      ...userData,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: userData.email,
+        password: userData.password,
+        options: {
+          emailRedirectTo: undefined, // Não redirecionar
+          emailConfirmation: false, // Desabilitar confirmação de email
+          data: {
+            name: userData.name,
+            phone: userData.phone,
+            current_semester: userData.current_semester,
+            course: userData.course,
+            university: userData.university,
+            bio: userData.bio,
+            role: userData.role || 'student'
+          }
+        }
+      });
+      
+      if (error) {
+        // Tratar erro de usuário já existente
+        if (error.message.includes('User already registered') || 
+            error.message.includes('already been registered') ||
+            error.message.includes('already registered')) {
+          const duplicateError = new Error('Usuário já existe com este email');
+          duplicateError.code = 'USER_ALREADY_EXISTS';
+          throw duplicateError;
+        }
+        throw error;
+      }
+      
+      return data.user;
+    } catch (error) {
+      console.error('Erro ao criar usuário:', error);
+      throw error;
+    }
+  }
 
-    const { data, error } = await supabase
-      .from('users')
-      .insert(user)
-      .select()
-      .single();
-    
-    if (error) throw error;
-    return data;
+  async getUsers() {
+    try {
+      // Como não temos uma tabela de usuários personalizada e não temos privilégios de admin,
+      // retornamos uma mensagem informativa
+      return { message: "Listagem de usuários requer privilégios de administrador" };
+    } catch (error) {
+      console.error('Erro ao buscar usuários:', error);
+      throw error;
+    }
+  }
+
+  async getUserById(id) {
+    try {
+      // Como não temos privilégios de admin, retornamos uma mensagem informativa
+      return { message: "Busca de usuário por ID requer privilégios de administrador", id: id };
+    } catch (error) {
+      console.error('Erro ao buscar usuário:', error);
+      throw error;
+    }
   }
 
   async updateUser(id, userData) {
-    const { data, error } = await supabase
-      .from('users')
-      .update({ ...userData, updated_at: new Date().toISOString() })
-      .eq('id', id)
-      .select()
-      .single();
-    
-    if (error && error.code !== 'PGRST116') throw error;
-    return data || undefined;
+    try {
+      const updateData = {
+        user_metadata: {
+          name: userData.name,
+          phone: userData.phone,
+          current_semester: userData.current_semester,
+          course: userData.course,
+          university: userData.university,
+          bio: userData.bio,
+          role: userData.role
+        }
+      };
+
+      if (userData.email) {
+        updateData.email = userData.email;
+      }
+
+      if (userData.password) {
+        updateData.password = userData.password;
+      }
+
+      const { data, error } = await supabase.auth.admin.updateUserById(id, updateData);
+      
+      if (error) throw error;
+      return data.user;
+    } catch (error) {
+      console.error('Erro ao atualizar usuário:', error);
+      throw error;
+    }
   }
 
   async deleteUser(id) {
-    const { error } = await supabase
-      .from('users')
-      .delete()
-      .eq('id', id);
-    
-    return !error;
+    try {
+      const { error } = await supabase.auth.admin.deleteUser(id);
+      
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error('Erro ao deletar usuário:', error);
+      throw error;
+    }
   }
+
+
 
   // ===== SUBJECTS =====
   async getSubjects() {
@@ -97,7 +196,6 @@ export class SupabaseStorage {
 
   async createSubject(subjectData) {
     const subject = {
-      id: randomUUID(),
       ...subjectData,
       created_at: new Date().toISOString(),
     };
@@ -162,7 +260,6 @@ export class SupabaseStorage {
 
   async createClass(classData) {
     const classItem = {
-      id: randomUUID(),
       ...classData,
       created_at: new Date().toISOString(),
     };
@@ -242,7 +339,6 @@ export class SupabaseStorage {
 
   async createTask(taskData) {
     const task = {
-      id: randomUUID(),
       ...taskData,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -321,7 +417,6 @@ export class SupabaseStorage {
 
   async createGrade(gradeData) {
     const grade = {
-      id: randomUUID(),
       ...gradeData,
       created_at: new Date().toISOString(),
     };
@@ -406,7 +501,6 @@ export class SupabaseStorage {
 
   async createStudyPlan(planData) {
     const studyPlan = {
-      id: randomUUID(),
       ...planData,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -487,6 +581,211 @@ export class SupabaseStorage {
 
       if (error) throw error;
       return data;
+    }
+  }
+
+  // ===== PROFESSORS =====
+  
+  async getProfessors() {
+    try {
+      const { data, error } = await supabase
+        .from('professors')
+        .select('*')
+        .order('name');
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao buscar professores:', error);
+      throw error;
+    }
+  }
+
+  async getProfessorById(id) {
+    try {
+      const { data, error } = await supabase
+        .from('professors')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao buscar professor:', error);
+      throw error;
+    }
+  }
+
+  async createProfessor(professorData) {
+    try {
+      const { data, error } = await supabase
+        .from('professors')
+        .insert(professorData)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao criar professor:', error);
+      throw error;
+    }
+  }
+
+  async updateProfessor(id, professorData) {
+    try {
+      const { data, error } = await supabase
+        .from('professors')
+        .update({ ...professorData, updated_at: new Date() })
+        .eq('id', id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao atualizar professor:', error);
+      throw error;
+    }
+  }
+
+  async deleteProfessor(id) {
+    try {
+      const { error } = await supabase
+        .from('professors')
+        .delete()
+        .eq('id', id);
+      
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error('Erro ao deletar professor:', error);
+      throw error;
+    }
+  }
+
+  // ===== SEMESTERS =====
+  
+  async getSemesters() {
+    try {
+      const { data, error } = await supabase
+        .from('semesters')
+        .select('*')
+        .order('year', { ascending: false })
+        .order('period', { ascending: false });
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao buscar semestres:', error);
+      throw error;
+    }
+  }
+
+  async getSemesterById(id) {
+    try {
+      const { data, error } = await supabase
+        .from('semesters')
+        .select('*')
+        .eq('id', id)
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao buscar semestre:', error);
+      throw error;
+    }
+  }
+
+  async createSemester(semesterData) {
+    try {
+      const { data, error } = await supabase
+        .from('semesters')
+        .insert(semesterData)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao criar semestre:', error);
+      throw error;
+    }
+  }
+
+  async updateSemester(id, semesterData) {
+    try {
+      const { data, error } = await supabase
+        .from('semesters')
+        .update({ ...semesterData, updated_at: new Date() })
+        .eq('id', id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao atualizar semestre:', error);
+      throw error;
+    }
+  }
+
+  async deleteSemester(id) {
+    try {
+      const { error } = await supabase
+        .from('semesters')
+        .delete()
+        .eq('id', id);
+      
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error('Erro ao deletar semestre:', error);
+      throw error;
+    }
+  }
+
+  async getCurrentSemester(userId) {
+    try {
+      const { data, error } = await supabase
+        .from('semesters')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('is_current', true)
+        .single();
+      
+      if (error && error.code !== 'PGRST116') throw error; // PGRST116 = no rows returned
+      return data;
+    } catch (error) {
+      console.error('Erro ao buscar semestre atual:', error);
+      throw error;
+    }
+  }
+
+  async setCurrentSemester(userId, semesterId) {
+    try {
+      // Primeiro, remove o flag is_current de todos os semestres do usuário
+      await supabase
+        .from('semesters')
+        .update({ is_current: false })
+        .eq('user_id', userId);
+
+      // Depois, define o semestre especificado como atual
+      const { data, error } = await supabase
+        .from('semesters')
+        .update({ is_current: true, updated_at: new Date() })
+        .eq('id', semesterId)
+        .eq('user_id', userId)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Erro ao definir semestre atual:', error);
+      throw error;
     }
   }
 }

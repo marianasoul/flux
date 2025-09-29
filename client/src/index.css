@@ -23,30 +23,30 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 15%;
     
-    /* === CORES DE ACENTO FUNCIONAIS === */
+    /* === CORES DE ACENTO FUNCIONAIS - PALETA NEUTRA === */
     
-    /* Azul #66B2FF - Para aulas e eventos acadêmicos */
-    --color-aulas: 210 100% 70%; /* #66B2FF */
-    --color-aulas-light: 210 100% 90%; /* Versão clara para fundos */
-    --color-aulas-dark: 210 100% 50%; /* Versão escura para hover */
+    /* Azul suave - Para aulas e eventos acadêmicos */
+    --color-aulas: 210 40% 65%; /* #7BA7D9 - Azul mais suave */
+    --color-aulas-light: 210 40% 92%; /* Versão clara para fundos */
+    --color-aulas-dark: 210 40% 45%; /* Versão escura para hover */
     
-    /* Laranja #FFB74D - Para tarefas e prazos */
-    --color-tarefas: 28 100% 65%; /* #FFB74D */
-    --color-tarefas-light: 28 100% 85%; /* Versão clara para fundos */
-    --color-tarefas-dark: 28 100% 45%; /* Versão escura para hover */
+    /* Âmbar neutro - Para tarefas e prazos */
+    --color-tarefas: 35 45% 70%; /* #C4A574 - Âmbar neutro */
+    --color-tarefas-light: 35 45% 90%; /* Versão clara para fundos */
+    --color-tarefas-dark: 35 45% 50%; /* Versão escura para hover */
     
-    /* Verde #A5D6A7 - Para status de sucesso/concluído */
-    --color-sucesso: 122 39% 70%; /* #A5D6A7 */
-    --color-sucesso-light: 122 39% 88%; /* Versão clara para fundos */
-    --color-sucesso-dark: 122 39% 50%; /* Versão escura para hover */
+    /* Verde sage - Para status de sucesso/concluído */
+    --color-sucesso: 120 25% 65%; /* #9BB59B - Verde sage */
+    --color-sucesso-light: 120 25% 88%; /* Versão clara para fundos */
+    --color-sucesso-dark: 120 25% 45%; /* Versão escura para hover */
     
-    /* Vermelho #EF5350 - Para urgência e alta prioridade */
-    --color-urgencia: 4 90% 63%; /* #EF5350 */
-    --color-urgencia-light: 4 90% 85%; /* Versão clara para fundos */
-    --color-urgencia-dark: 4 90% 45%; /* Versão escura para hover */
+    /* Coral suave - Para urgência e alta prioridade */
+    --color-urgencia: 10 50% 70%; /* #D4A5A0 - Coral suave */
+    --color-urgencia-light: 10 50% 88%; /* Versão clara para fundos */
+    --color-urgencia-dark: 10 50% 50%; /* Versão escura para hover */
     
     /* Cores primárias do sistema */
-    --primary: 210 100% 70%; /* Azul principal */
+    --primary: 210 40% 65%; /* Azul neutro principal */
     --primary-foreground: 0 0% 100%;
     
     /* Cores secundárias neutras */
@@ -83,22 +83,22 @@
     --radius-md: 0.5rem; /* 8px */
     --radius-lg: 0.75rem; /* 12px */
     
-    /* Gráficos com cores funcionais */
-    --chart-1: 210 100% 70%; /* Azul - Aulas */
-    --chart-2: 28 100% 65%; /* Laranja - Tarefas */
-    --chart-3: 122 39% 70%; /* Verde - Sucesso */
-    --chart-4: 261 48% 70%; /* Roxo - Eventos */
-    --chart-5: 0 0% 60%; /* Cinza - Neutro */
+    /* Gráficos com cores funcionais neutras */
+    --chart-1: 210 40% 65%; /* Azul suave - Aulas */
+    --chart-2: 35 45% 70%; /* Âmbar neutro - Tarefas */
+    --chart-3: 120 25% 65%; /* Verde sage - Sucesso */
+    --chart-4: 260 30% 65%; /* Lavanda suave - Eventos */
+    --chart-5: 0 0% 65%; /* Cinza neutro */
     
     /* Sidebar com design limpo */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 210 100% 70%;
+    --sidebar-primary: 210 40% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 96%;
     --sidebar-accent-foreground: 0 0% 20%;
     --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 210 100% 70%;
+    --sidebar-ring: 210 40% 65%;
   }
 
 .dark {
@@ -115,24 +115,24 @@
     --popover: 0 0% 11%;
     --popover-foreground: 0 0% 95%;
     
-    /* Cores funcionais ajustadas para modo escuro */
-    --color-aulas: 210 100% 60%;
-    --color-aulas-light: 210 100% 75%;
-    --color-aulas-dark: 210 100% 45%;
+    /* Cores funcionais ajustadas para modo escuro - paleta neutra */
+    --color-aulas: 210 40% 70%;
+    --color-aulas-light: 210 40% 80%;
+    --color-aulas-dark: 210 40% 55%;
     
-    --color-tarefas: 28 100% 55%;
-    --color-tarefas-light: 28 100% 70%;
-    --color-tarefas-dark: 28 100% 40%;
+    --color-tarefas: 35 45% 75%;
+    --color-tarefas-light: 35 45% 85%;
+    --color-tarefas-dark: 35 45% 60%;
     
-    --color-sucesso: 122 39% 60%;
-    --color-sucesso-light: 122 39% 75%;
-    --color-sucesso-dark: 122 39% 45%;
+    --color-sucesso: 120 25% 70%;
+    --color-sucesso-light: 120 25% 80%;
+    --color-sucesso-dark: 120 25% 55%;
     
-    --color-eventos: 261 48% 60%;
-    --color-eventos-light: 261 48% 75%;
-    --color-eventos-dark: 261 48% 45%;
+    --color-urgencia: 10 50% 75%;
+    --color-urgencia-light: 10 50% 85%;
+    --color-urgencia-dark: 10 50% 60%;
     
-    --primary: 210 100% 60%;
+    --primary: 210 40% 70%;
     --primary-foreground: 0 0% 100%;
     
     --secondary: 0 0% 15%;
@@ -151,20 +151,20 @@
     --input: 0 0% 15%;
     --ring: 210 100% 60%;
     
-    --chart-1: 210 100% 60%;
-    --chart-2: 28 100% 55%;
-    --chart-3: 122 39% 60%;
-    --chart-4: 261 48% 60%;
-    --chart-5: 0 0% 50%;
+    --chart-1: 210 40% 70%;
+    --chart-2: 35 45% 75%;
+    --chart-3: 120 25% 70%;
+    --chart-4: 260 30% 70%;
+    --chart-5: 0 0% 65%;
     
     --sidebar-background: 0 0% 9%;
     --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 210 100% 60%;
+    --sidebar-primary: 210 40% 70%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 15%;
     --sidebar-accent-foreground: 0 0% 95%;
     --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 210 100% 60%;
+    --sidebar-ring: 210 40% 70%;
   }
   
   /* === TIPOGRAFIA MODERNA === */

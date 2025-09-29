@@ -8,10 +8,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LoadingSpinner, LoadingSkeleton } from "@/components/ui/loading";
-import { User, Mail, Phone, GraduationCap, Building, Edit3, Save, X, Camera } from "lucide-react";
+import { User, Mail, Phone, GraduationCap, Building, Edit3, Save, X, Camera, LogIn, UserPlus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { apiRequestJson } from "@/lib/queryClient";
 import type { User as UserType } from "@/types/user";
+import LoginModal from "@/components/modals/login-modal";
+import RegisterModal from "@/components/modals/register-modal";
 
 // Mock data - será substituído pela API real
 const mockUser: UserType = {
@@ -30,6 +32,8 @@ const mockUser: UserType = {
 export default function Perfil() {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<Partial<UserType>>({});
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const queryClient = useQueryClient();
 
   // Query para buscar dados do usuário
@@ -97,10 +101,59 @@ export default function Perfil() {
   if (error || !user) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <p className="text-gray-500 mb-4">Erro ao carregar perfil do usuário</p>
-          <Button onClick={() => window.location.reload()}>Tentar novamente</Button>
-        </div>
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="flex items-center justify-center gap-2">
+              <User className="h-6 w-6" />
+              Acesso ao Perfil
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-gray-600">
+              Para acessar seu perfil, você precisa estar logado.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button 
+                onClick={() => setIsLoginModalOpen(true)}
+                className="flex items-center gap-2"
+              >
+                <LogIn className="h-4 w-4" />
+                Fazer Login
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setIsRegisterModalOpen(true)}
+                className="flex items-center gap-2"
+              >
+                <UserPlus className="h-4 w-4" />
+                Criar Conta
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Modais de autenticação */}
+        <LoginModal 
+          isOpen={isLoginModalOpen} 
+          onClose={() => setIsLoginModalOpen(false)}
+          onRegister={() => {
+            setIsLoginModalOpen(false);
+            setIsRegisterModalOpen(true);
+          }}
+          onSuccess={() => {
+            setIsLoginModalOpen(false);
+            window.location.reload();
+          }}
+        />
+        
+        <RegisterModal 
+          isOpen={isRegisterModalOpen} 
+          onClose={() => setIsRegisterModalOpen(false)}
+          onLogin={() => {
+            setIsRegisterModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
       </div>
     );
   }

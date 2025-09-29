@@ -20,9 +20,10 @@ interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
   onRegister?: () => void;
+  onSuccess?: () => void;
 }
 
-export default function LoginModal({ isOpen, onClose, onRegister }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onRegister, onSuccess }: LoginModalProps) {
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -41,6 +42,7 @@ export default function LoginModal({ isOpen, onClose, onRegister }: LoginModalPr
       localStorage.setItem("user", JSON.stringify(result.user));
       form.reset();
       onClose();
+      onSuccess?.();
     } catch (err: any) {
       setError(err.message || "Erro ao fazer login");
     }

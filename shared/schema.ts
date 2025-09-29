@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, decimal, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, decimal, bigserial, bigint, pgEnum } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -75,6 +75,22 @@ export const grades = pgTable("grades", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Professors table
+export const professors = pgTable("professors", {
+  id: bigserial("id", { mode: "bigint" }).primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }),
+  phone: varchar("phone", { length: 20 }),
+  department: varchar("department", { length: 255 }),
+  specialization: text("specialization"),
+  bio: text("bio"),
+  officeLocation: varchar("office_location", { length: 255 }),
+  officeHours: text("office_hours"),
+  userId: bigint("user_id", { mode: "bigint" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Study Plans table
 export const studyPlans = pgTable("study_plans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -115,6 +131,12 @@ export const insertGradeSchema = createInsertSchema(grades).omit({
   createdAt: true,
 });
 
+export const insertProfessorSchema = createInsertSchema(professors).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertStudyPlanSchema = createInsertSchema(studyPlans).omit({
   id: true,
   createdAt: true,
@@ -127,6 +149,7 @@ export type InsertSubject = z.infer<typeof insertSubjectSchema>;
 export type InsertClass = z.infer<typeof insertClassSchema>;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type InsertGrade = z.infer<typeof insertGradeSchema>;
+export type InsertProfessor = z.infer<typeof insertProfessorSchema>;
 export type InsertStudyPlan = z.infer<typeof insertStudyPlanSchema>;
 
 export type User = typeof users.$inferSelect;
@@ -134,6 +157,7 @@ export type Subject = typeof subjects.$inferSelect;
 export type Class = typeof classes.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type Grade = typeof grades.$inferSelect;
+export type Professor = typeof professors.$inferSelect;
 export type StudyPlan = typeof studyPlans.$inferSelect;
 
 // Extended types for API responses

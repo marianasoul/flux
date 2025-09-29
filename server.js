@@ -58,6 +58,10 @@ app.get('/semestre', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'semestre.html'));
 });
 
+app.get('/perfil', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'perfil.html'));
+});
+
 // Registrar todas as rotas da API e iniciar servidor
 registerRoutes(app).then(server => {
   server.listen(PORT, () => {

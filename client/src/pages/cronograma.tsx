@@ -88,82 +88,73 @@ export default function Cronograma() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
             {DAYS_OF_WEEK.map(day => {
               const dayClasses = getClassesForDay(day.name);
               
               return (
-                <div key={day.name} className={`card-clean ${day.color} border-2 rounded-lg`}>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-white rounded-lg shadow-sm">
-                          <Calendar className="h-5 w-5 text-primary" />
+                <div key={day.name} className={`cronograma-card card-clean ${day.color} border-2 rounded-lg h-fit`}>
+                  <div className="p-4 lg:p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 bg-white rounded-lg shadow-sm">
+                          <Calendar className="h-4 w-4 text-primary" />
                         </div>
-                        <h3 className="text-lg font-semibold text-primary">{day.name}</h3>
+                        <h3 className="text-base lg:text-lg font-semibold text-primary">{day.name}</h3>
                       </div>
                       <Badge className="bg-white text-secondary text-xs px-2 py-1 rounded-full">
-                        {dayClasses.length} aulas
+                        {dayClasses.length}
                       </Badge>
                     </div>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {dayClasses.length === 0 ? (
-                        <div className="text-center py-8">
-                          <div className="p-3 bg-white rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
-                            <Calendar className="h-8 w-8 text-secondary opacity-50" />
+                        <div className="text-center py-4">
+                          <div className="p-2 bg-white rounded-full w-12 h-12 mx-auto mb-2 flex items-center justify-center">
+                            <Calendar className="h-6 w-6 text-secondary opacity-50" />
                           </div>
-                          <p className="text-sm text-secondary">Nenhuma aula agendada</p>
+                          <p className="text-xs text-secondary">Nenhuma aula</p>
                         </div>
                       ) : (
                         dayClasses.map((classItem: ClassWithSubject) => (
                           <div 
                             key={classItem.id}
-                            className="bg-white rounded-lg p-4 shadow-sm border border-clean-tertiary hover:shadow-md transition-all duration-200"
+                            className="bg-white rounded-lg p-3 shadow-sm border border-clean-tertiary hover:shadow-md transition-all duration-200"
                             data-testid={`class-card-${classItem.id}`}
                           >
-                            <div className="flex items-start justify-between mb-3">
-                              <h4 className="font-semibold text-primary">
+                            <div className="flex items-start justify-between mb-2">
+                              <h4 className="font-medium text-primary text-sm leading-tight">
                                 {classItem.subject.name}
                               </h4>
-                              <Badge className={`text-xs px-2 py-1 rounded-full ${getTypeColor(classItem.type)}`}> 
+                              <Badge className={`text-xs px-1.5 py-0.5 rounded-full ${getTypeColor(classItem.type)}`}> 
                                 {classItem.type}
                               </Badge>
                             </div>
-                            <div className="space-y-2 text-sm text-secondary mb-3">
-                              <div className="flex items-center gap-2">
-                                <div className="p-1 bg-clean-tertiary rounded">
-                                  <Clock className="h-3 w-3" />
-                                </div>
+                            <div className="space-y-1 text-xs text-secondary mb-2">
+                              <div className="flex items-center gap-1.5">
+                                <Clock className="h-3 w-3" />
                                 <span>{classItem.startTime} - {classItem.endTime}</span>
                               </div>
                               {classItem.location && (
-                                <div className="flex items-center gap-2">
-                                  <div className="p-1 bg-clean-tertiary rounded">
-                                    <MapPin className="h-3 w-3" />
-                                  </div>
-                                  <span>{classItem.location}</span>
-                                </div>
-                              )}
-                              {classItem.subject.code && (
-                                <div className="text-xs text-secondary opacity-75">
-                                  Código: {classItem.subject.code}
+                                <div className="flex items-center gap-1.5">
+                                  <MapPin className="h-3 w-3" />
+                                  <span className="truncate">{classItem.location}</span>
                                 </div>
                               )}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex gap-1">
                               <Button 
                                 size="sm" 
                                 onClick={() => { setSelectedClass(classItem); setIsModalOpen(true); }}
-                                className="bg-aulas hover:bg-aulas-dark text-white transition-colors text-xs px-3 py-1"
+                                className="bg-neutral-100 hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 border border-neutral-300 transition-all duration-200 text-xs px-2 py-1 h-6 rounded"
                               >
-                                Editar
+                                <span>Editar</span>
                               </Button>
                               <Button 
                                 size="sm" 
                                 onClick={() => { setSelectedClass(classItem); setIsModalOpen(true); }}
-                                className="bg-tarefas hover:bg-tarefas-dark text-white transition-colors text-xs px-3 py-1"
+                                className="bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border border-red-200 transition-all duration-200 text-xs px-2 py-1 h-6 rounded"
                               >
-                                Remover
+                                <span>Remover</span>
                               </Button>
                             </div>
                           </div>

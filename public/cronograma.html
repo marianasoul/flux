@@ -3,44 +3,900 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedStudios - Cronograma</title>
-    
-    <!-- PWA Meta Tags -->
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#8A2BE2">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="MedStudios">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiM4QTJCRTIiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Ik0xNCAySDZhMiAyIDAgMCAwLTIgMnYxNmEyIDIgMCAwIDAgMiAyaDEyYTIgMiAwIDAgMCAyLTJWOHoiLz4KPHN0cm9rZSBkPSJtMTQsMi02LDYiLz4KPHN0cm9rZSBkPSJNMTYsMTNhNiA2IDAgMCAxLTYgNiA2IDYgMCAwIDEtNi02IDYgNiAwIDAgMSA2LTYgNiA2IDAgMCAxIDYgNnoiLz4KPHN0cm9rZSBkPSJtOSwxMiAyLDIgNC00Ii8+Cjwvc3ZnPgo8L3N2Zz4K">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles/main.css">
-    <!-- Tabler Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons-sprite.svg">
-</head>
+    <title>Cronograma - MedStudios</title>
+    <meta name="theme-color" content="#66B2FF">
+    <link rel="apple-touch-icon" href="/icon-192x192.png">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons@latest/icons.min.css">
+    <style>
+        /* Estilos específicos do cronograma */
+        .calendar-container {
+            background-color: var(--background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            overflow: hidden;
+        }
 
-<body>
-    // Carregar dados quando a página carregar
-    document.addEventListener('DOMContentLoaded', function() {
-        loadCronograma();
-        loadAulas();
-    });
-    </script>
-    
-    <!-- Service Worker Registration -->
+        .calendar-header {
+            background: linear-gradient(135deg, var(--card-purple) 0%, var(--card-green) 100%);
+            padding: 24px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-day-header {
+            background-color: var(--card-purple);
+            color: white;
+            padding: 16px 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .calendar-day {
+            background-color: var(--background);
+            min-height: 120px;
+            padding: 8px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background-color: rgba(138, 43, 226, 0.05);
+        }
+
+        .calendar-day.other-month {
+            background-color: rgba(0, 0, 0, 0.02);
+            color: rgba(0, 0, 0, 0.3);
+        }
+
+        .calendar-day.today {
+            background-color: rgba(138, 43, 226, 0.1);
+            border: 2px solid var(--accent-purple);
+        }
+
+        .calendar-day.selected {
+            background-color: rgba(138, 43, 226, 0.2);
+        }
+
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .day-events {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .event-item {
+            background-color: var(--accent-purple);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .event-item:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .event-item.aula {
+            background-color: var(--accent-green);
+        }
+
+        .event-item.prova {
+            background-color: #ff4757;
+        }
+
+        .event-item.trabalho {
+            background-color: #ffa502;
+        }
+
+        .event-item.estudo {
+            background-color: var(--accent-purple);
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            background-color: var(--background);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .view-btn.active {
+            background-color: var(--accent-purple);
+            color: white;
+            border-color: var(--accent-purple);
+        }
+
+        .view-btn:hover {
+            background-color: var(--accent-purple);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .agenda-view {
+            display: none;
+        }
+
+        .agenda-view.active {
+            display: block;
+        }
+
+        .agenda-day {
+            background-color: var(--background);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .agenda-day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .agenda-events {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .agenda-event {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background-color: rgba(138, 43, 226, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-purple);
+        }
+
+        .agenda-event.aula {
+            border-left-color: var(--accent-green);
+            background-color: rgba(76, 175, 80, 0.05);
+        }
+
+        .agenda-event.prova {
+            border-left-color: #ff4757;
+            background-color: rgba(255, 71, 87, 0.05);
+        }
+
+        .agenda-event.trabalho {
+            border-left-color: #ffa502;
+            background-color: rgba(255, 165, 2, 0.05);
+        }
+
+        .event-time {
+            font-weight: 600;
+            color: var(--accent-purple);
+            min-width: 60px;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .event-description {
+            font-size: 14px;
+            color: var(--muted-foreground);
+        }
+
+        .quick-add {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--accent-purple);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .quick-add:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--background);
+            border-radius: var(--border-radius);
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: var(--background);
+            color: var(--foreground);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-day {
+                min-height: 80px;
+                padding: 4px;
+            }
+
+            .day-events {
+                gap: 1px;
+            }
+
+            .event-item {
+                font-size: 10px;
+                padding: 1px 4px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .view-controls {
+                justify-content: center;
+            }
+
+            .calendar-header {
+                padding: 16px;
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Navegação -->
+        <nav class="mb-8">
+            <ul class="flex flex-wrap gap-2 md:gap-4">
+                <li><a href="/index.html" class="nav-link">🏠 Dashboard</a></li>
+                <li><a href="/cronograma.html" class="nav-link nav-link-active">📅 Cronograma</a></li>
+                <li><a href="/agenda.html" class="nav-link">📋 Agenda</a></li>
+                <li><a href="/disciplinas.html" class="nav-link">📚 Disciplinas</a></li>
+                <li><a href="/professores.html" class="nav-link">👨‍🏫 Professores</a></li>
+                <li><a href="/semestre.html" class="nav-link">🎓 Semestre</a></li>
+                <li><a href="/progresso.html" class="nav-link">📈 Progresso</a></li>
+                <li><a href="/planejamento.html" class="nav-link">🎯 Planejamento</a></li>
+            </ul>
+        </nav>
+
+        <!-- Cabeçalho -->
+        <div class="header-gradient mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+                📅 Cronograma Acadêmico
+            </h1>
+            <p class="text-white/90 text-lg">Visualize e organize seus compromissos acadêmicos</p>
+        </div>
+
+        <!-- Controles de Visualização -->
+        <div class="view-controls">
+            <button class="view-btn active" onclick="setView('calendar')" data-view="calendar">
+                📅 Calendário
+            </button>
+            <button class="view-btn" onclick="setView('agenda')" data-view="agenda">
+                📋 Lista
+            </button>
+            <button class="view-btn" onclick="setView('week')" data-view="week">
+                📆 Semana
+            </button>
+            
+            <div class="flex gap-2 ml-auto">
+                <button class="btn btn-outline btn-sm" onclick="exportCalendar()">
+                    📤 Exportar
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="openEventModal()">
+                    ➕ Novo Evento
+                </button>
+            </div>
+        </div>
+
+        <!-- Visualização do Calendário -->
+        <div id="calendarView" class="calendar-container">
+            <div class="calendar-header">
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="previousMonth()">‹</button>
+                    <h2 id="currentMonth" class="text-xl font-bold">Janeiro 2024</h2>
+                    <button class="nav-btn" onclick="nextMonth()">›</button>
+                </div>
+                <div class="calendar-nav">
+                    <button class="nav-btn" onclick="goToToday()">Hoje</button>
+                    <button class="nav-btn" onclick="openEventModal()">+ Evento</button>
+                </div>
+            </div>
+            
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Cabeçalhos dos dias da semana -->
+                <div class="calendar-day-header">Dom</div>
+                <div class="calendar-day-header">Seg</div>
+                <div class="calendar-day-header">Ter</div>
+                <div class="calendar-day-header">Qua</div>
+                <div class="calendar-day-header">Qui</div>
+                <div class="calendar-day-header">Sex</div>
+                <div class="calendar-day-header">Sáb</div>
+                <!-- Os dias serão gerados dinamicamente -->
+            </div>
+        </div>
+
+        <!-- Visualização da Agenda -->
+        <div id="agendaView" class="agenda-view">
+            <div id="agendaContainer">
+                <!-- Eventos serão carregados dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Evento -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalTitle" class="text-xl font-bold">Novo Evento</h3>
+                <button onclick="closeEventModal()" class="text-2xl">&times;</button>
+            </div>
+            
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="eventTitle">Título do Evento</label>
+                    <input type="text" id="eventTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventType">Tipo de Evento</label>
+                    <select id="eventType" required>
+                        <option value="aula">📚 Aula</option>
+                        <option value="prova">📝 Prova</option>
+                        <option value="trabalho">📋 Trabalho</option>
+                        <option value="estudo">🎯 Estudo</option>
+                        <option value="outros">📌 Outros</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventDate">Data</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventTime">Horário</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventDiscipline">Disciplina</label>
+                    <select id="eventDiscipline">
+                        <option value="">Selecione uma disciplina</option>
+                        <!-- Disciplinas serão carregadas dinamicamente -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventDescription">Descrição</label>
+                    <textarea id="eventDescription" rows="3" placeholder="Detalhes do evento..."></textarea>
+                </div>
+                
+                <div class="flex gap-3 justify-end">
+                    <button type="button" class="btn btn-outline" onclick="closeEventModal()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Salvar Evento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Botão de Adição Rápida -->
+    <button class="quick-add" onclick="openEventModal()" title="Adicionar evento">
+        +
+    </button>
+
     <script>
-        // Registrar Service Worker para PWA
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then((registration) => {
-                        console.log('Service Worker registrado com sucesso:', registration.scope);
-                    })
-                    .catch((error) => {
-                        console.error('Erro ao registrar Service Worker:', error);
-                    });
+        // Estado da aplicação
+        let currentDate = new Date();
+        let currentView = 'calendar';
+        let events = [];
+        let disciplines = [];
+        let editingEventId = null;
+
+        // Dados de exemplo
+        const sampleEvents = [
+            {
+                id: 1,
+                title: "Aula de Anatomia",
+                type: "aula",
+                date: "2024-01-15",
+                time: "08:00",
+                discipline: "Anatomia Humana",
+                description: "Sistema cardiovascular"
+            },
+            {
+                id: 2,
+                title: "Prova de Fisiologia",
+                type: "prova",
+                date: "2024-01-18",
+                time: "14:00",
+                discipline: "Fisiologia",
+                description: "Prova sobre sistema respiratório"
+            },
+            {
+                id: 3,
+                title: "Trabalho de Histologia",
+                type: "trabalho",
+                date: "2024-01-20",
+                time: "23:59",
+                discipline: "Histologia",
+                description: "Entrega do relatório de microscopia"
+            }
+        ];
+
+        const sampleDisciplines = [
+            { id: 1, name: "Anatomia Humana" },
+            { id: 2, name: "Fisiologia" },
+            { id: 3, name: "Histologia" },
+            { id: 4, name: "Bioquímica" },
+            { id: 5, name: "Farmacologia" }
+        ];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderCalendar();
+            loadDisciplinesSelect();
+        });
+
+        // Carregar dados
+        async function loadData() {
+            try {
+                // Tentar carregar eventos da API
+                const response = await fetch('/api/events');
+                if (response.ok) {
+                    events = await response.json();
+                } else {
+                    throw new Error('API não disponível');
+                }
+            } catch (error) {
+                // Fallback para dados de exemplo
+                events = sampleEvents;
+            }
+
+            try {
+                // Tentar carregar disciplinas da API
+                const response = await fetch('/api/subjects');
+                if (response.ok) {
+                    disciplines = await response.json();
+                } else {
+                    throw new Error('API não disponível');
+                }
+            } catch (error) {
+                // Fallback para dados de exemplo
+                disciplines = sampleDisciplines;
+            }
+        }
+
+        // Renderizar calendário
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Atualizar título do mês
+            const monthNames = [
+                'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+            ];
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+            
+            // Calcular primeiro dia do mês e número de dias
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+            
+            // Limpar grid (manter cabeçalhos)
+            const grid = document.getElementById('calendarGrid');
+            const headers = grid.querySelectorAll('.calendar-day-header');
+            grid.innerHTML = '';
+            headers.forEach(header => grid.appendChild(header));
+            
+            // Adicionar dias do mês anterior
+            const prevMonth = new Date(year, month - 1, 0);
+            for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+                const dayNum = prevMonth.getDate() - i;
+                const dayElement = createDayElement(dayNum, true, new Date(year, month - 1, dayNum));
+                grid.appendChild(dayElement);
+            }
+            
+            // Adicionar dias do mês atual
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dayElement = createDayElement(day, false, date);
+                grid.appendChild(dayElement);
+            }
+            
+            // Adicionar dias do próximo mês para completar a grade
+            const totalCells = grid.children.length - 7; // Subtrair cabeçalhos
+            const remainingCells = 42 - totalCells; // 6 semanas * 7 dias
+            for (let day = 1; day <= remainingCells; day++) {
+                const dayElement = createDayElement(day, true, new Date(year, month + 1, day));
+                grid.appendChild(dayElement);
+            }
+        }
+
+        // Criar elemento do dia
+        function createDayElement(dayNum, isOtherMonth, date) {
+            const dayElement = document.createElement('div');
+            dayElement.className = `calendar-day ${isOtherMonth ? 'other-month' : ''}`;
+            
+            // Verificar se é hoje
+            const today = new Date();
+            if (date.toDateString() === today.toDateString()) {
+                dayElement.classList.add('today');
+            }
+            
+            // Número do dia
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.textContent = dayNum;
+            dayElement.appendChild(dayNumber);
+            
+            // Eventos do dia
+            const dayEvents = document.createElement('div');
+            dayEvents.className = 'day-events';
+            
+            const dateStr = date.toISOString().split('T')[0];
+            const dayEventsList = events.filter(event => event.date === dateStr);
+            
+            dayEventsList.forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = `event-item ${event.type}`;
+                eventElement.textContent = event.title;
+                eventElement.onclick = (e) => {
+                    e.stopPropagation();
+                    viewEvent(event);
+                };
+                dayEvents.appendChild(eventElement);
+            });
+            
+            dayElement.appendChild(dayEvents);
+            
+            // Click handler para adicionar evento
+            dayElement.onclick = () => {
+                openEventModal(date);
+            };
+            
+            return dayElement;
+        }
+
+        // Navegação do calendário
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+
+        // Controles de visualização
+        function setView(view) {
+            currentView = view;
+            
+            // Atualizar botões
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${view}"]`).classList.add('active');
+            
+            // Mostrar/ocultar visualizações
+            document.getElementById('calendarView').style.display = view === 'calendar' ? 'block' : 'none';
+            document.getElementById('agendaView').style.display = view === 'agenda' ? 'block' : 'none';
+            
+            if (view === 'agenda') {
+                renderAgenda();
+            }
+        }
+
+        // Renderizar visualização de agenda
+        function renderAgenda() {
+            const container = document.getElementById('agendaContainer');
+            
+            // Agrupar eventos por data
+            const eventsByDate = {};
+            events.forEach(event => {
+                if (!eventsByDate[event.date]) {
+                    eventsByDate[event.date] = [];
+                }
+                eventsByDate[event.date].push(event);
+            });
+            
+            // Ordenar datas
+            const sortedDates = Object.keys(eventsByDate).sort();
+            
+            container.innerHTML = sortedDates.map(date => {
+                const dateObj = new Date(date + 'T00:00:00');
+                const dayEvents = eventsByDate[date];
+                
+                return `
+                    <div class="agenda-day">
+                        <div class="agenda-day-header">
+                            <h3 class="text-lg font-semibold">
+                                ${dateObj.toLocaleDateString('pt-BR', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })}
+                            </h3>
+                            <span class="text-sm text-muted-foreground">
+                                ${dayEvents.length} evento(s)
+                            </span>
+                        </div>
+                        <div class="agenda-events">
+                            ${dayEvents.map(event => `
+                                <div class="agenda-event ${event.type}" onclick="viewEvent(${JSON.stringify(event).replace(/"/g, '&quot;')})">
+                                    <div class="event-time">${event.time}</div>
+                                    <div class="event-details">
+                                        <div class="event-title">${event.title}</div>
+                                        <div class="event-description">
+                                            ${event.discipline ? `${event.discipline} • ` : ''}${event.description || ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal de eventos
+        function openEventModal(date = null) {
+            editingEventId = null;
+            document.getElementById('modalTitle').textContent = 'Novo Evento';
+            document.getElementById('eventForm').reset();
+            
+            if (date) {
+                document.getElementById('eventDate').value = date.toISOString().split('T')[0];
+            }
+            
+            document.getElementById('eventModal').classList.add('show');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.remove('show');
+        }
+
+        function viewEvent(event) {
+            editingEventId = event.id;
+            document.getElementById('modalTitle').textContent = 'Editar Evento';
+            document.getElementById('eventTitle').value = event.title;
+            document.getElementById('eventType').value = event.type;
+            document.getElementById('eventDate').value = event.date;
+            document.getElementById('eventTime').value = event.time;
+            document.getElementById('eventDiscipline').value = event.discipline || '';
+            document.getElementById('eventDescription').value = event.description || '';
+            
+            document.getElementById('eventModal').classList.add('show');
+        }
+
+        // Carregar disciplinas no select
+        function loadDisciplinesSelect() {
+            const select = document.getElementById('eventDiscipline');
+            select.innerHTML = '<option value="">Selecione uma disciplina</option>';
+            
+            disciplines.forEach(discipline => {
+                const option = document.createElement('option');
+                option.value = discipline.name;
+                option.textContent = discipline.name;
+                select.appendChild(option);
             });
         }
+
+        // Submissão do formulário
+        document.getElementById('eventForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('eventTitle').value,
+                type: document.getElementById('eventType').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                discipline: document.getElementById('eventDiscipline').value,
+                description: document.getElementById('eventDescription').value
+            };
+            
+            try {
+                let response;
+                if (editingEventId) {
+                    response = await fetch(`/api/events/${editingEventId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    response = await fetch('/api/events', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                }
+                
+                if (response.ok) {
+                    const savedEvent = await response.json();
+                    
+                    if (editingEventId) {
+                        const index = events.findIndex(e => e.id === editingEventId);
+                        events[index] = { ...formData, id: editingEventId };
+                    } else {
+                        events.push({ ...formData, id: savedEvent.id || Date.now() });
+                    }
+                } else {
+                    throw new Error('Falha na API');
+                }
+            } catch (error) {
+                // Fallback: salvar localmente
+                if (editingEventId) {
+                    const index = events.findIndex(e => e.id === editingEventId);
+                    events[index] = { ...formData, id: editingEventId };
+                } else {
+                    events.push({ ...formData, id: Date.now() });
+                }
+            }
+            
+            renderCalendar();
+            if (currentView === 'agenda') {
+                renderAgenda();
+            }
+            closeEventModal();
+        });
+
+        // Exportar calendário
+        function exportCalendar() {
+            const dataStr = JSON.stringify(events, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'cronograma.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('eventModal');
+            if (e.target === modal) {
+                closeEventModal();
+            }
+        });
     </script>
 </body>
 </html>

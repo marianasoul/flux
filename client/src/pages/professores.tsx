@@ -6,21 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Users, Mail, Phone, Building, UserCheck, UserX } from "lucide-react";
 import { LoadingSpinner, LoadingCard, LoadingSkeleton, EmptyState } from '@/components/ui/loading';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { type Professor } from "@shared/schema";
 
 // Lazy loading do modal para melhor performance
 const ProfessorModal = lazy(() => import("@/components/modals/professor-modal"));
-
-interface Professor {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  department: string;
-  specialization?: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export default function Professores() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,8 +58,8 @@ export default function Professores() {
     setIsModalOpen(true);
   };
 
-  const activeProfessors = professors?.filter(p => p.active) || [];
-  const inactiveProfessors = professors?.filter(p => !p.active) || [];
+  const activeProfessors = professors?.filter(p => p.active === 1) || [];
+  const inactiveProfessors = professors?.filter(p => p.active === 0) || [];
 
   return (
     <div className="space-y-6" data-testid="professores-container">
@@ -192,12 +181,12 @@ export default function Professores() {
                       
                       <Badge 
                         className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                          professor.active 
+                          professor.active === 1
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                             : 'bg-slate-50 text-slate-600 border-slate-200'
                         }`}
                       >
-                        {professor.active ? "Ativo" : "Inativo"}
+                        {professor.active === 1 ? "Ativo" : "Inativo"}
                       </Badge>
                     </div>
                   </div>

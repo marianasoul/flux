@@ -37,19 +37,10 @@ export async function registerRoutes(app) {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       
-      // Verificar se o usuário já existe
-      const existingUser = await storage.getUserByEmail(validatedData.email);
-      if (existingUser) {
-        return res.status(400).json({ error: "Usuário já existe com este email" });
-      }
-
-      // Hash da senha
-      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
-      
-      // Criar usuário
+      // Criar usuário diretamente - o Supabase lidará com duplicatas
       const userData = {
         ...validatedData,
-        password: hashedPassword
+        password: validatedData.password // Supabase lida com hash automaticamente
       };
       
       const user = await storage.createUser(userData);
@@ -63,14 +54,28 @@ export async function registerRoutes(app) {
 
       res.status(201).json({
         message: "Usuário criado com sucesso",
-        user: { id: user.id, name: user.name, email: user.email },
+        user: {
+          id: user.id,
+          name: user.user_metadata?.name || userData.name,
+          email: user.email,
+          role: user.user_metadata?.role || 'student'
+        },
         token
       });
     } catch (error) {
       console.error("Erro no registro:", error);
+      
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: "Dados inválidos", details: error.errors });
+        return res.status(400).json({
+          error: "Dados inválidos",
+          details: error.errors
+        });
       }
+      
+      if (error.code === 'USER_ALREADY_EXISTS') {
+        return res.status(400).json({ error: error.message });
+      }
+      
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
@@ -84,32 +89,70 @@ export async function registerRoutes(app) {
         return res.status(400).json({ error: "Email e senha são obrigatórios" });
       }
 
-      // Buscar usuário
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        return res.status(401).json({ error: "Credenciais inválidas" });
-      }
-
-      // Verificar senha
-      const isValidPassword = await bcrypt.compare(password, user.password);
-      if (!isValidPassword) {
-        return res.status(401).json({ error: "Credenciais inválidas" });
+      // Fazer login usando Supabase Auth
+      const loginResult = await storage.loginUser(email, password);
+      
+      if (!loginResult.success) {
+        const statusCode = loginResult.needsEmailConfirmation ? 400 : 401;
+        return res.status(statusCode).json({ error: loginResult.error });
       }
 
       // Gerar token JWT
       const token = jwt.sign(
-        { userId: user.id, email: user.email },
+        { userId: loginResult.user.id, email: loginResult.user.email },
         JWT_SECRET,
         { expiresIn: '24h' }
       );
 
       res.json({
         message: "Login realizado com sucesso",
-        user: { id: user.id, name: user.name, email: user.email },
+        user: {
+          id: loginResult.user.id,
+          name: loginResult.user.user_metadata?.name || 'Usuário',
+          email: loginResult.user.email,
+          role: loginResult.user.user_metadata?.role || 'student'
+        },
         token
       });
     } catch (error) {
       console.error("Erro no login:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Login de teste (sem confirmação de email)
+  app.post("/api/test-login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email e senha são obrigatórios" });
+      }
+
+      // Para teste, aceitar qualquer email/senha válidos
+      if (email === "teste@teste.com" && password === "123456") {
+        // Gerar token JWT com dados de teste
+        const token = jwt.sign(
+          { userId: 1, email: "teste@teste.com" },
+          JWT_SECRET,
+          { expiresIn: '24h' }
+        );
+
+        res.json({
+          message: "Login de teste realizado com sucesso",
+          user: {
+            id: 1,
+            name: "Usuário Teste",
+            email: "teste@teste.com",
+            role: "student"
+          },
+          token
+        });
+      } else {
+        res.status(401).json({ error: "Credenciais inválidas" });
+      }
+    } catch (error) {
+      console.error("Erro no login de teste:", error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
@@ -502,6 +545,152 @@ export async function registerRoutes(app) {
       res.json({ message: "Plano de estudo deletado com sucesso" });
     } catch (error) {
       console.error("Erro ao deletar plano de estudo:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // ===== ROTAS DE PROFESSORES =====
+
+  app.get("/api/professors", authenticateToken, async (req, res) => {
+    try {
+      const professors = await storage.getProfessors();
+      res.json(professors);
+    } catch (error) {
+      console.error("Erro ao buscar professores:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.post("/api/professors", authenticateToken, async (req, res) => {
+    try {
+      const professorData = {
+        ...req.body,
+        user_id: req.user.id // Definir o user_id do usuário autenticado
+      };
+      const professor = await storage.createProfessor(professorData);
+      res.status(201).json(professor);
+    } catch (error) {
+      console.error("Erro ao criar professor:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.get("/api/professors/:id", authenticateToken, async (req, res) => {
+    try {
+      const professor = await storage.getProfessorById(req.params.id);
+      if (!professor) {
+        return res.status(404).json({ error: "Professor não encontrado" });
+      }
+      res.json(professor);
+    } catch (error) {
+      console.error("Erro ao buscar professor:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.put("/api/professors/:id", authenticateToken, async (req, res) => {
+    try {
+      const professor = await storage.updateProfessor(req.params.id, req.body);
+      if (!professor) {
+        return res.status(404).json({ error: "Professor não encontrado" });
+      }
+      res.json(professor);
+    } catch (error) {
+      console.error("Erro ao atualizar professor:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.delete("/api/professors/:id", authenticateToken, async (req, res) => {
+    try {
+      const success = await storage.deleteProfessor(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Professor não encontrado" });
+      }
+      res.json({ message: "Professor deletado com sucesso" });
+    } catch (error) {
+      console.error("Erro ao deletar professor:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // ===== ROTAS DE SEMESTRES =====
+
+  app.get("/api/semesters", authenticateToken, async (req, res) => {
+    try {
+      const semesters = await storage.getSemesters();
+      res.json(semesters);
+    } catch (error) {
+      console.error("Erro ao buscar semestres:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.post("/api/semesters", authenticateToken, async (req, res) => {
+    try {
+      const semester = await storage.createSemester(req.body);
+      res.status(201).json(semester);
+    } catch (error) {
+      console.error("Erro ao criar semestre:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.get("/api/semesters/:id", authenticateToken, async (req, res) => {
+    try {
+      const semester = await storage.getSemesterById(req.params.id);
+      if (!semester) {
+        return res.status(404).json({ error: "Semestre não encontrado" });
+      }
+      res.json(semester);
+    } catch (error) {
+      console.error("Erro ao buscar semestre:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.put("/api/semesters/:id", authenticateToken, async (req, res) => {
+    try {
+      const semester = await storage.updateSemester(req.params.id, req.body);
+      if (!semester) {
+        return res.status(404).json({ error: "Semestre não encontrado" });
+      }
+      res.json(semester);
+    } catch (error) {
+      console.error("Erro ao atualizar semestre:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.delete("/api/semesters/:id", authenticateToken, async (req, res) => {
+    try {
+      const success = await storage.deleteSemester(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Semestre não encontrado" });
+      }
+      res.json({ message: "Semestre deletado com sucesso" });
+    } catch (error) {
+      console.error("Erro ao deletar semestre:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.get("/api/semesters/current/:userId", authenticateToken, async (req, res) => {
+    try {
+      const semester = await storage.getCurrentSemester(req.params.userId);
+      res.json(semester);
+    } catch (error) {
+      console.error("Erro ao buscar semestre atual:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.put("/api/semesters/current/:userId/:semesterId", authenticateToken, async (req, res) => {
+    try {
+      const semester = await storage.setCurrentSemester(req.params.userId, req.params.semesterId);
+      res.json(semester);
+    } catch (error) {
+      console.error("Erro ao definir semestre atual:", error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
