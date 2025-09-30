@@ -25,6 +25,9 @@ app.use(express.urlencoded({ extended: true }));
 // Servir arquivos estáticos da pasta public
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Servir assets do cliente (React build)
+app.use('/assets', express.static(path.join(__dirname, 'client', 'dist', 'public', 'assets')));
+
 // Rotas para servir páginas HTML estáticas
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
